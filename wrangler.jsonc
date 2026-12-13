@@ -1,6 +1,6 @@
 // Cloudflare deploy settings. Static files come from ./dist; /api/* runs worker.js.
 {
-  "name": "post-ops",
+  "name": "blog",
   "main": "./worker.js",
   "compatibility_date": "2026-10-31",
   "assets": {
@@ -8,10 +8,11 @@
     "binding": "ASSETS",
     "not_found_handling": "404-page",
     "run_worker_first": ["/api/*"]
-  }
-  // Once you create a KV namespace in Cloudflare Dashboard (Workers & Pages -> KV),
-  // uncomment and paste its ID here so future deploys keep it bound:
-  // "kv_namespaces": [
-  //   { "binding": "LISTS_KV", "id": "PASTE_YOUR_KV_NAMESPACE_ID_HERE" }
-  // ]
+  },
+  "kv_namespaces": [
+    {
+      "binding": "LISTS_KV",
+      "id": "d9681d4d2f994ff0a8deef90b05c8733"
+    }
+  ]
 }
