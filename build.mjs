@@ -270,7 +270,9 @@ function listPage(site, list) {
     .join("\n");
   const synced = list.synced ? fmtDate(new Date(list.synced)) : "";
   return list.page
+    .replace("<body>", `<body data-list-slug="${esc(list.slug)}">`)
     .replace("<!--LIST-->", rows)
+    .replace("</body>", `<script src="/lists/editor.js" defer></script>\n</body>`)
     .replaceAll("{{SITE}}", esc(site.title))
     .replaceAll("{{SYNCED}}", esc(synced));
 }
@@ -283,12 +285,12 @@ function listsIndex(lists) {
         .filter((it) => it.cover)
         .map((it) => `<img src="${esc(it.cover)}" alt="" loading="lazy">`)
         .join("");
-      return `<li class="slot">
+      return `<li class="slot" data-list-card="${esc(l.slug)}">
   <a href="/lists/${l.slug}/">
     <h3>${esc(l.title)}</h3>
     ${l.description ? `<p>${esc(l.description)}</p>` : ""}
     ${strip ? `<div class="strip" aria-hidden="true">${strip}</div>` : ""}
-    <div class="meta"><span>${l.items.length} ranked</span>${l.items[0] ? `<span>#1 ${esc(l.items[0].title)}</span>` : ""}</div>
+    <div class="meta"><span data-list-count>${l.items.length} ranked</span>${l.items[0] ? `<span data-list-top>#1 ${esc(l.items[0].title)}</span>` : ""}</div>
   </a>
 </li>`;
     })
@@ -296,7 +298,8 @@ function listsIndex(lists) {
   return `<article class="post page"><header><h1>Lists</h1><p class="lede">Things I love, ranked. #1 is the all-time favorite.</p></header></article>
 <section class="list" aria-label="Lists">
   <div class="dialog menu">${lists.length ? `<ol class="slots">${cards}</ol>` : '<p class="empty">No lists yet.</p>'}</div>
-</section>`;
+</section>
+<script src="/lists/index-live.js" defer></script>`;
 }
 
 function rss(site, posts) {
@@ -348,7 +351,10 @@ function build() {
 
   const lists = loadLists();
   write("lists/index.html", layout(site, { title: "Lists", description: "Things I love, ranked.", body: listsIndex(lists), canonical: "/lists/" }));
-  for (const l of lists) write(`lists/${l.slug}/index.html`, listPage(site, l));
+  for (const l of lists) {
+    write(`lists/${l.slug}/index.html`, listPage(site, l));
+    write(`lists/${l.slug}/items.json`, JSON.stringify({ title: l.title, description: l.description, synced: l.synced, items: l.items }));
+  }
 
   write("404.html", layout(site, {
     title: "Not found",
