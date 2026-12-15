@@ -91,7 +91,7 @@ function loadPosts() {
 // Ranked lists: each folder in lists/ holds items.json (the ranking) and
 // page.html (that list's own theme, with <!--LIST--> where the rows go).
 // These are read-only snapshots of the editable lists on claude.ai.
-const LIST_ORDER = ["games", "albums", "ghibli", "anime", "cartoons"];
+const LIST_ORDER = ["games", "albums", "ghibli", "anime", "cartoons", "manga"];
 const PUBLIC_LIMITS = { anime: 50 };
 
 function loadLists() {
@@ -295,7 +295,7 @@ function listsIndex(lists) {
     <h3>${esc(l.title)}</h3>
     ${l.description ? `<p>${esc(l.description)}</p>` : ""}
     ${strip ? `<div class="strip" aria-hidden="true">${strip}</div>` : ""}
-    <div class="meta"><span data-list-count>${publicCount} ranked</span>${l.items[0] ? `<span data-list-top>#1 ${esc(l.items[0].title)}</span>` : ""}</div>
+    <div class="meta"><span data-list-count>${publicCount} ranked</span><span data-list-top${l.items[0] ? "" : " hidden"}>${l.items[0] ? `#1 ${esc(l.items[0].title)}` : ""}</span></div>
   </a>
 </li>`;
     })

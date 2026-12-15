@@ -2,7 +2,7 @@
 // Public visitors get fast read-only lists (served from KV with static fallback).
 // Only the owner (authenticated via EDIT_SECRET cookie) can write to KV.
 
-const SLUGS = ["games", "albums", "ghibli", "anime", "cartoons"];
+const SLUGS = ["games", "albums", "ghibli", "anime", "cartoons", "manga"];
 const ALLOWED_SLUGS = new Set(SLUGS);
 const PUBLIC_LIMITS = { anime: 50 };
 const COOKIE_NAME = "postops_owner";

@@ -11,7 +11,10 @@
         const topEl = card.querySelector("[data-list-top]");
         const stripEl = card.querySelector(".strip");
         if (countEl && typeof info.count === "number") countEl.textContent = `${info.count} ranked`;
-        if (topEl && info.topTitle) topEl.textContent = `#1 ${info.topTitle}`;
+        if (topEl) {
+          topEl.textContent = info.topTitle ? `#1 ${info.topTitle}` : "";
+          topEl.hidden = !info.topTitle;
+        }
         if (stripEl && Array.isArray(info.covers) && info.covers.length) {
           stripEl.innerHTML = info.covers.map((c) => `<img src="${c}" alt="" loading="lazy">`).join("");
         }

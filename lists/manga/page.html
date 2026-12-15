@@ -1,0 +1,306 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Favorite Graphic Novels &amp; Manga | {{SITE}}</title>
+<meta name="description" content="My favorite graphic novels and manga, ranked.">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bangers&family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap">
+<style>
+/* Layout: manga tankobon / indie comic print aesthetic — warm newsprint with subtle Ben-Day screentone dots,
+   crisp black ink panel borders, hard offset ink shadows, and vermilion issue accents. */
+:root {
+  --paper: #f3ede0;
+  --card: #fffdf7;
+  --ink: #161412;
+  --muted: #5c554c;
+  --accent: #d63324;
+  --accent-soft: rgba(214, 51, 36, .12);
+  --gold: #f5b82e;
+  --cover-bg: #23201d;
+  --danger: #c62828;
+  --font-display: "Bangers", Impact, "Arial Black", sans-serif;
+  --font-head: "Space Grotesk", system-ui, sans-serif;
+  --font-body: "Inter", "Segoe UI", system-ui, sans-serif;
+  color-scheme: light;
+}
+* { box-sizing: border-box; }
+html { background: var(--paper); }
+body {
+  margin: 0;
+  min-height: 100vh;
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-size: 15px;
+  line-height: 1.5;
+  background-color: var(--paper);
+  background-image:
+    radial-gradient(rgba(22, 20, 18, .11) 1px, transparent 1px),
+    radial-gradient(rgba(214, 51, 36, .06) 1px, transparent 1px);
+  background-size: 14px 14px, 28px 28px;
+  background-position: 0 0, 7px 7px;
+}
+.wrap {
+  max-width: 680px;
+  margin: 0 auto;
+  padding: 18px max(16px, env(safe-area-inset-left, 0px)) 72px max(16px, env(safe-area-inset-right, 0px));
+}
+.panel-head {
+  background: var(--card);
+  border: 3px solid var(--ink);
+  box-shadow: 6px 6px 0 var(--ink);
+  padding: 20px 22px 18px;
+  margin-bottom: 22px;
+  position: relative;
+}
+.kicker {
+  display: inline-block;
+  background: var(--accent);
+  color: #fff;
+  font-family: var(--font-head);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  padding: 3px 9px;
+  border: 2px solid var(--ink);
+  box-shadow: 2px 2px 0 var(--ink);
+  margin-bottom: 10px;
+}
+h1 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: clamp(36px, 8vw, 54px);
+  line-height: .96;
+  letter-spacing: .04em;
+  color: var(--ink);
+}
+.sub {
+  margin: 10px 0 0;
+  color: var(--muted);
+  font-size: 14px;
+}
+
+/* ---- Add form & status ---- */
+form.add {
+  display: grid;
+  grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr) auto;
+  gap: 8px;
+  margin-bottom: 10px;
+  padding: 12px;
+  background: var(--card);
+  border: 2.5px solid var(--ink);
+  box-shadow: 4px 4px 0 var(--ink);
+}
+form.add input {
+  min-width: 0;
+  padding: 8px 10px;
+  border: 2px solid var(--ink);
+  background: #fff;
+  color: var(--ink);
+  font: 500 14px var(--font-body);
+}
+form.add input:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
+.btn {
+  padding: 8px 16px;
+  border: 2px solid var(--ink);
+  background: var(--accent);
+  color: #fff;
+  font: 700 14px var(--font-head);
+  letter-spacing: .03em;
+  cursor: pointer;
+  box-shadow: 2px 2px 0 var(--ink);
+}
+.btn:hover { transform: translate(-1px, -1px); box-shadow: 3px 3px 0 var(--ink); }
+.btn:active { transform: translate(1px, 1px); box-shadow: 1px 1px 0 var(--ink); }
+.btn.small { padding: 5px 12px; font-size: 13px; }
+.btn.ghost { background: #fff; color: var(--ink); }
+.btn.danger-text { background: #fff; color: var(--danger); border-color: var(--danger); }
+
+.status {
+  font: 600 13px var(--font-head);
+  color: var(--muted);
+  min-height: 1.4em;
+  margin: 0 0 12px;
+}
+.status.warn { color: var(--danger); }
+.hint {
+  margin: 18px 0 0;
+  font-size: 13px;
+  color: var(--muted);
+  text-align: center;
+}
+
+/* ---- Ranked list ---- */
+ol.list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 10px;
+}
+ol.list:empty::after {
+  content: "No books ranked yet. Unlock Edit mode to start adding your favorites!";
+  display: block;
+  padding: 28px 20px;
+  text-align: center;
+  background: var(--card);
+  border: 2.5px dashed var(--ink);
+  color: var(--muted);
+  font-weight: 500;
+}
+li.game {
+  display: grid;
+  grid-template-columns: 24px 40px 56px minmax(0, 1fr) auto;
+  gap: 12px;
+  align-items: center;
+  padding: 10px 12px;
+  background: var(--card);
+  border: 2.5px solid var(--ink);
+  box-shadow: 4px 4px 0 var(--ink);
+  transition: transform .15s ease;
+}
+.wrap.readonly li.game {
+  grid-template-columns: 40px 56px minmax(0, 1fr);
+}
+li.game.top {
+  background: linear-gradient(135deg, #fffdf7 70%, rgba(245, 184, 46, .22));
+}
+li.game.dragging {
+  z-index: 30;
+  box-shadow: 8px 10px 0 var(--ink);
+  transition: none;
+}
+ol.list.sorting li.game:not(.dragging) { transition: transform .16s ease; }
+
+.handle {
+  border: 0; background: none; padding: 6px 2px; cursor: grab; color: var(--muted);
+  display: grid; place-items: center; touch-action: none;
+}
+.handle:active { cursor: grabbing; }
+.handle svg { width: 14px; height: 20px; fill: currentColor; }
+
+.rank {
+  width: 36px; height: 36px;
+  display: grid; place-items: center;
+  font-family: var(--font-head);
+  font-weight: 700;
+  font-size: 16px;
+  border: 2px solid var(--ink);
+  background: var(--paper);
+  color: var(--ink);
+}
+li.game.top .rank {
+  background: var(--accent);
+  color: #fff;
+  box-shadow: 2px 2px 0 var(--ink);
+}
+
+.cover {
+  width: 56px;
+  aspect-ratio: 2 / 3;
+  border: 2px solid var(--ink);
+  background: var(--cover-bg);
+  color: rgba(255,255,255,.78);
+  padding: 0;
+  overflow: hidden;
+  display: grid;
+  place-items: center;
+  font: 600 10px/1.1 var(--font-head);
+  text-align: center;
+  position: relative;
+}
+button.cover { cursor: pointer; }
+.cover svg { width: 16px; height: 16px; stroke: currentColor; fill: none; stroke-width: 2; }
+.cover img { width: 100%; height: 100%; object-fit: cover; display: block; background: var(--cover-bg); }
+.cover.armed, .cover.dropping { outline: 3px solid var(--accent); outline-offset: 2px; }
+.cover.busy { opacity: .5; }
+
+.info { min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.title {
+  color: var(--ink);
+  text-decoration: none;
+  font-family: var(--font-head);
+  font-weight: 700;
+  font-size: 16px;
+  line-height: 1.25;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+a.title:hover { color: var(--accent); text-decoration: underline; }
+.ext { width: 13px; height: 13px; stroke: currentColor; fill: none; stroke-width: 2; opacity: .55; flex-shrink: 0; }
+.meta { font-size: 13px; color: var(--muted); }
+
+.actions { display: flex; gap: 2px; }
+.icon {
+  width: 30px; height: 30px;
+  border: 0; border-radius: 4px;
+  background: transparent; color: var(--muted);
+  display: grid; place-items: center; cursor: pointer;
+}
+.icon:hover:not(:disabled) { background: var(--accent-soft); color: var(--ink); }
+.icon.del:hover { color: var(--danger); }
+.icon:disabled { opacity: .28; cursor: default; }
+.icon svg { width: 16px; height: 16px; stroke: currentColor; fill: none; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+
+form.edit {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  padding-top: 10px;
+  margin-top: 4px;
+  border-top: 2px dashed rgba(22,20,18,.22);
+}
+form.edit label { display: flex; flex-direction: column; gap: 3px; font: 600 12px var(--font-head); color: var(--muted); }
+form.edit label.wide { grid-column: 1 / -1; }
+form.edit input { padding: 7px 9px; border: 2px solid var(--ink); background: #fff; color: var(--ink); font: 500 14px var(--font-body); }
+form.edit .row { grid-column: 1 / -1; display: flex; align-items: center; gap: 8px; margin-top: 4px; }
+form.edit .spacer { flex: 1; }
+
+.toast {
+  position: fixed; left: 50%; bottom: 20px; transform: translateX(-50%);
+  background: var(--ink); color: #fff;
+  padding: 10px 14px; border: 2px solid #fff; box-shadow: 4px 4px 0 rgba(0,0,0,.35);
+  display: flex; align-items: center; gap: 12px; font-size: 14px; z-index: 60;
+}
+.toast[hidden] { display: none; }
+.toast button { border: 0; background: var(--gold); color: var(--ink); font-weight: 700; padding: 4px 10px; cursor: pointer; }
+
+@media (max-width: 560px) {
+  form.add { grid-template-columns: 1fr; }
+  li.game { grid-template-columns: 20px 32px 48px minmax(0, 1fr) auto; gap: 8px; padding: 8px 10px; }
+  .wrap.readonly li.game { grid-template-columns: 32px 48px minmax(0, 1fr); }
+  .rank { width: 32px; height: 32px; font-size: 14px; }
+  .cover { width: 48px; }
+  form.edit { grid-template-columns: 1fr; }
+}
+
+/* ---- Site bar (webebrickit.com) ---- */
+.sitebar { position: relative; z-index: 50; display: flex; justify-content: space-between; align-items: center; gap: 12px;
+  max-width: 680px; margin: 0 auto; padding: 12px max(16px, env(safe-area-inset-left, 0px)) 0;
+  font: 600 13px/1.3 system-ui, "Segoe UI", sans-serif; }
+.sitebar a, .sitebar span { color: #fff; text-decoration: none; background: rgba(22,20,18,.82); border-radius: 999px; padding: 6px 12px;
+  -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px); }
+.sitebar a:hover { background: var(--ink); }
+.sitebar span { font-weight: 500; opacity: .95; }
+</style>
+</head>
+<body>
+<nav class="sitebar" aria-label="Site"><a href="/lists/">&larr; All lists</a><span>Updated {{SYNCED}}</span></nav>
+<div class="wrap readonly" id="app">
+  <header class="panel-head">
+    <div class="kicker">Graphic Novels &amp; Manga</div>
+    <h1>Favorite Graphic Novels &amp; Manga</h1>
+    <p class="sub">My favorite graphic novels and manga, #1 at the top. Click a title to open its page.</p>
+  </header>
+
+  <ol class="list" id="list">
+<!--LIST-->
+</ol>
+</div>
+</body>
+</html>

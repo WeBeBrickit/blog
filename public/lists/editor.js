@@ -18,6 +18,7 @@
     ghibli: { noun: "film", plural: "films", metaPlaceholder: "Year · Feature (e.g. 2001 · Feature)", art: "Poster", search: (t) => `https://www.imdb.com/find/?q=${encodeURIComponent(t)}` },
     anime: { noun: "series", plural: "series", metaPlaceholder: "Year · TV (e.g. 1998 · TV)", art: "Poster", search: (t) => `https://www.imdb.com/find/?q=${encodeURIComponent(t)}` },
     cartoons: { noun: "show", plural: "shows", metaPlaceholder: "Year · TV (e.g. 1992 · TV)", art: "Poster", search: (t) => `https://www.imdb.com/find/?q=${encodeURIComponent(t)}` },
+    manga: { noun: "book", plural: "books", metaPlaceholder: "Author · Year (e.g. Kentaro Miura · 1989)", art: "Cover", search: (t) => `https://en.wikipedia.org/w/index.php?title=Special:Search&ns0=1&search=${encodeURIComponent(t + " manga OR graphic novel")}` },
   };
   const cfg = LABELS[slug] || LABELS.games;
 
@@ -701,7 +702,7 @@
         canWrite = !!me.isOwner;
         storageReady = me.storageReady !== false;
       }
-      if (items.length) applyMode();
+      if (listRes.ok || meRes.ok) applyMode();
     } catch {
       // Static HTML fallback stays visible if API is unavailable (e.g. local static preview).
     }
