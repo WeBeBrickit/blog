@@ -17,6 +17,7 @@
         }
         if (stripEl && Array.isArray(info.covers) && info.covers.length) {
           stripEl.innerHTML = info.covers.map((c) => `<img src="${c}" alt="" loading="lazy">`).join("");
+          stripEl.hidden = false;
         }
       }
     })
