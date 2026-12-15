@@ -92,6 +92,7 @@ function loadPosts() {
 // page.html (that list's own theme, with <!--LIST--> where the rows go).
 // These are read-only snapshots of the editable lists on claude.ai.
 const LIST_ORDER = ["games", "albums", "ghibli", "anime", "cartoons"];
+const PUBLIC_LIMITS = { anime: 50 };
 
 function loadLists() {
   const dir = path.join(ROOT, "lists");
@@ -256,7 +257,9 @@ const EXT_ICON = '<svg class="ext" viewBox="0 0 24 24" aria-hidden="true"><path 
 // One themed, read-only page per list. Rows use the same markup as the
 // claude.ai pages so their CSS applies unchanged.
 function listPage(site, list) {
-  const rows = list.items
+  const limit = PUBLIC_LIMITS[list.slug];
+  const visible = limit ? list.items.slice(0, limit) : list.items;
+  const rows = visible
     .map((it, i) => {
       const cover = it.cover
         ? `<div class="cover has-art"><img src="${esc(it.cover)}" alt="" loading="${i < 8 ? "eager" : "lazy"}" decoding="async"></div>`
@@ -285,12 +288,14 @@ function listsIndex(lists) {
         .filter((it) => it.cover)
         .map((it) => `<img src="${esc(it.cover)}" alt="" loading="lazy">`)
         .join("");
+      const limit = PUBLIC_LIMITS[l.slug];
+      const publicCount = limit ? Math.min(l.items.length, limit) : l.items.length;
       return `<li class="slot" data-list-card="${esc(l.slug)}">
   <a href="/lists/${l.slug}/">
     <h3>${esc(l.title)}</h3>
     ${l.description ? `<p>${esc(l.description)}</p>` : ""}
     ${strip ? `<div class="strip" aria-hidden="true">${strip}</div>` : ""}
-    <div class="meta"><span data-list-count>${l.items.length} ranked</span>${l.items[0] ? `<span data-list-top>#1 ${esc(l.items[0].title)}</span>` : ""}</div>
+    <div class="meta"><span data-list-count>${publicCount} ranked</span>${l.items[0] ? `<span data-list-top>#1 ${esc(l.items[0].title)}</span>` : ""}</div>
   </a>
 </li>`;
     })

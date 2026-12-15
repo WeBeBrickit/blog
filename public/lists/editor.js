@@ -9,6 +9,9 @@
   const slug = document.body.dataset.listSlug;
   if (!slug) return;
 
+  const PUBLIC_LIMITS = { anime: 50 };
+  const publicLimit = PUBLIC_LIMITS[slug] || Infinity;
+
   const LABELS = {
     games: { noun: "game", plural: "games", metaPlaceholder: "Year · Platform (e.g. 1996 · N64)", art: "Box art", search: (t) => `https://en.wikipedia.org/w/index.php?title=Special:Search&ns0=1&search=${encodeURIComponent(t + " video game")}` },
     albums: { noun: "album", plural: "albums", metaPlaceholder: "Artist · Year (e.g. Daft Punk · 2001)", art: "Cover", search: (t) => `https://en.wikipedia.org/w/index.php?title=Special:Search&ns0=1&search=${encodeURIComponent(t + " album")}` },
@@ -41,6 +44,15 @@
     .sitebar button.lock-btn.unlocked { background: rgba(24, 130, 72, .85); }
     .sitebar button.lock-btn.unlocked:hover { background: rgba(20, 110, 60, .95); }
     .wrap.readonly .ed-only { display: none !important; }
+    li.game.hidden-public { opacity: .68; }
+    li.game.cutoff-start { margin-top: 28px; position: relative; }
+    li.game.cutoff-start::before {
+      content: "Below #" attr(data-cutoff) " — hidden from visitors";
+      position: absolute; top: -24px; left: 0; right: 0; text-align: center;
+      font: 600 11px/1.2 system-ui, "Segoe UI", sans-serif; letter-spacing: .06em; text-transform: uppercase;
+      color: rgba(255,255,255,.85); background: rgba(0,0,0,.45); padding: 4px 10px; border-radius: 999px;
+      pointer-events: none;
+    }
     .ed-modal-bg {
       position: fixed; inset: 0; z-index: 200; background: rgba(0,0,0,.55);
       display: grid; place-items: center; padding: 16px;
@@ -197,9 +209,14 @@
   // ---- Render ----
   function render() {
     listEl.innerHTML = "";
-    items.forEach((it, i) => {
+    const shown = canWrite ? items : items.slice(0, publicLimit);
+    shown.forEach((it, i) => {
       const li = document.createElement("li");
-      li.className = "game" + (i < 3 ? " top" : "");
+      let cls = "game" + (i < 3 ? " top" : "");
+      if (canWrite && i >= publicLimit) cls += " hidden-public";
+      if (canWrite && i === publicLimit) cls += " cutoff-start";
+      li.className = cls;
+      if (canWrite && i === publicLimit) li.dataset.cutoff = String(publicLimit);
       li.dataset.id = it.id;
 
       if (canWrite) {
@@ -646,6 +663,17 @@
       storageReady = data.storageReady !== false;
       canWrite = true;
       closeAuthModal();
+      // Re-fetch full list now that we're authenticated (loads any items hidden from public)
+      try {
+        const listRes = await fetch(`/api/lists/${slug}`, { cache: "no-store" });
+        if (listRes.ok) {
+          const doc = await listRes.json();
+          if (Array.isArray(doc.items)) {
+            items = doc.items.map((it) => ({ ...it, id: uid() }));
+            if (doc.synced) setUpdatedLabel(doc.synced);
+          }
+        }
+      } catch {}
       applyMode();
     } catch {
       authErr.textContent = "Network error. Are you running on Cloudflare Workers?";

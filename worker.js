@@ -4,6 +4,7 @@
 
 const SLUGS = ["games", "albums", "ghibli", "anime", "cartoons"];
 const ALLOWED_SLUGS = new Set(SLUGS);
+const PUBLIC_LIMITS = { anime: 50 };
 const COOKIE_NAME = "postops_owner";
 const SESSION_SECONDS = 60 * 60 * 24 * 30; // 30 days
 const MAX_COVER_BYTES = 2 * 1024 * 1024; // 2 MB
@@ -188,8 +189,10 @@ export default {
           const doc = await loadList(request, env, slug);
           if (!doc) return;
           const items = Array.isArray(doc.items) ? doc.items : [];
+          const limit = PUBLIC_LIMITS[slug];
+          const publicCount = limit ? Math.min(items.length, limit) : items.length;
           summaries[slug] = {
-            count: items.length,
+            count: publicCount,
             topTitle: items[0]?.title || "",
             synced: doc.synced || "",
             covers: items.slice(0, 6).map((it) => it.cover).filter(Boolean),
@@ -208,6 +211,10 @@ export default {
       if (request.method === "GET") {
         const doc = await loadList(request, env, slug);
         if (!doc) return json({ error: "List not found." }, 404);
+        const limit = PUBLIC_LIMITS[slug];
+        if (limit && !(await isOwner(request, env))) {
+          return json({ ...doc, items: (doc.items || []).slice(0, limit) });
+        }
         return json(doc);
       }
 
