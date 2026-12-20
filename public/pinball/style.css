@@ -1,0 +1,305 @@
+:root {
+  --bg: #0f1117;
+  --panel: #181c26;
+  --border: #2a3142;
+  --text: #e8ecf4;
+  --muted: #8b95aa;
+  --accent: #ef4444;
+  --accent-blue: #3b82f6;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  -webkit-tap-highlight-color: transparent;
+}
+
+html, body {
+  height: 100%;
+  background: var(--bg);
+  color: var(--text);
+  font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+  overflow: hidden;
+  user-select: none;
+  touch-action: none;
+}
+
+.app {
+  display: flex;
+  flex-direction: column;
+  height: 100dvh;
+  width: 100vw;
+}
+
+.toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 12px;
+  background: var(--panel);
+  border-bottom: 1px solid var(--border);
+  flex-wrap: wrap;
+  z-index: 10;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 700;
+  font-size: 14px;
+  letter-spacing: 0.2px;
+}
+
+.badge {
+  font-size: 11px;
+  font-weight: 600;
+  padding: 2px 6px;
+  border-radius: 999px;
+  background: rgba(239, 68, 68, 0.18);
+  color: #f87171;
+  border: 1px solid rgba(239, 68, 68, 0.35);
+}
+
+.controls {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+button, .file-btn {
+  appearance: none;
+  background: #232938;
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 5px 10px;
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background 0.12s, border-color 0.12s;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+button:hover, .file-btn:hover {
+  background: #2d3548;
+  border-color: #3f4b66;
+}
+
+button.active {
+  background: rgba(59, 130, 246, 0.22);
+  border-color: var(--accent-blue);
+  color: #93c5fd;
+}
+
+button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.file-btn input {
+  display: none;
+}
+
+.stage {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 10px;
+  background: radial-gradient(circle at center, #161b26 0%, #0b0d12 100%);
+}
+
+.screen-wrap {
+  position: relative;
+  height: 100%;
+  max-height: 100%;
+  aspect-ratio: 160 / 280;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 10px;
+  overflow: hidden;
+  box-shadow: 0 18px 50px rgba(0, 0, 0, 0.65), 0 0 0 2px #262e40;
+  background: #000;
+}
+
+canvas#screen {
+  width: 100%;
+  height: 100%;
+  display: block;
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+}
+
+.overlay-drop {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 24px;
+  text-align: center;
+  background: rgba(15, 17, 23, 0.92);
+  z-index: 5;
+}
+
+.overlay-drop.hidden {
+  display: none;
+}
+
+.overlay-drop h2 {
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.overlay-drop p {
+  font-size: 13px;
+  color: var(--muted);
+  max-width: 240px;
+  line-height: 1.45;
+}
+
+.overlay-drop .primary-btn {
+  background: var(--accent);
+  border-color: #f87171;
+  color: #fff;
+  font-weight: 600;
+  padding: 9px 16px;
+  font-size: 13px;
+}
+
+.overlay-drop .primary-btn:hover {
+  background: #dc2626;
+}
+
+.toast {
+  position: absolute;
+  top: 14px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: rgba(15, 17, 23, 0.88);
+  border: 1px solid var(--border);
+  color: var(--text);
+  padding: 6px 12px;
+  border-radius: 999px;
+  font-size: 12px;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.2s;
+  z-index: 20;
+  white-space: nowrap;
+}
+
+.toast.show {
+  opacity: 1;
+}
+
+.statusbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 5px 12px;
+  font-size: 11px;
+  color: var(--muted);
+  background: var(--panel);
+  border-top: 1px solid var(--border);
+  gap: 12px;
+}
+
+.keys-hint {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Touch controls overlay for mobile / touch mode */
+.touch-layer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  display: none;
+  z-index: 8;
+}
+
+.touch-layer.visible {
+  display: block;
+}
+
+.touch-zone {
+  position: absolute;
+  pointer-events: auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  font-size: 12px;
+  color: rgba(255, 255, 255, 0.55);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: rgba(255, 255, 255, 0.06);
+  border-radius: 12px;
+  backdrop-filter: blur(2px);
+}
+
+.touch-zone.pressed {
+  background: rgba(59, 130, 246, 0.35);
+  border-color: rgba(147, 197, 253, 0.7);
+  color: #fff;
+}
+
+.tz-left-flipper {
+  left: 10px;
+  bottom: 14px;
+  width: 34%;
+  height: 22%;
+}
+
+.tz-right-flipper {
+  right: 10px;
+  bottom: 14px;
+  width: 34%;
+  height: 22%;
+}
+
+.tz-tilt-up {
+  left: 50%;
+  transform: translateX(-50%);
+  bottom: 14px;
+  width: 24%;
+  height: 10%;
+}
+
+.tz-start {
+  left: 10px;
+  top: 12px;
+  padding: 8px 12px;
+}
+
+.tz-b {
+  right: 10px;
+  top: 12px;
+  padding: 8px 14px;
+}
+
+.tz-up {
+  left: 10px;
+  bottom: 26%;
+  width: 54px;
+  height: 40px;
+}
+
+.tz-down {
+  right: 10px;
+  bottom: 26%;
+  width: 54px;
+  height: 40px;
+}

@@ -143,10 +143,9 @@ function layout(site, { title, description, body, home = false, canonical = "/" 
   <nav class="bar" aria-label="Site">
     <a class="brand" href="/"><span class="led" aria-hidden="true"></span>${esc(site.title)}</a>
     <ul>
-      <li><a href="/">Posts</a></li>
+      <li><a href="/">Home</a></li>
+      <li><a href="/pinball/">Pinball</a></li>
       <li><a href="/lists/">Lists</a></li>
-      <li><a href="/about/">About</a></li>
-      <li><a href="/feed.xml">RSS</a></li>
     </ul>
   </nav>${home ? hero(site) : ""}
 </header>
@@ -213,15 +212,61 @@ function postCard(p) {
 </li>`;
 }
 
-function homePage(site, posts) {
-  const list = posts.length
-    ? `<ol class="slots">${posts.map(postCard).join("\n")}</ol>`
-    : `<p class="empty">No posts yet. Copy <code>posts/_template.md</code> to start one.</p>`;
-  return `<div class="dialog intro"><p>${esc(site.intro)}</p><span class="more" aria-hidden="true">▼</span></div>
-<section class="list" aria-labelledby="posts-h">
-  <h2 id="posts-h">Posts</h2>
-  <div class="dialog menu">${list}</div>
-</section>`;
+function projectCard(p) {
+  const pill = p.statusLabel
+    ? `<span class="pill pill-${esc(p.status || "working")}">${esc(p.statusLabel)}</span>`
+    : statusPill(p.status);
+  return `<li class="slot">
+  <a href="${esc(p.href)}">
+    <h3>${esc(p.title)}</h3>
+    ${p.summary ? `<p>${esc(p.summary)}</p>` : ""}
+    <div class="meta">
+      ${p.tag ? `<span>${esc(p.tag)}</span>` : ""}
+      ${pill}
+    </div>
+  </a>
+</li>`;
+}
+
+function listCardsHtml(lists) {
+  return lists
+    .map((l) => {
+      const strip = l.items
+        .slice(0, 6)
+        .filter((it) => it.cover)
+        .map((it) => `<img src="${esc(it.cover)}" alt="" loading="lazy">`)
+        .join("");
+      const limit = PUBLIC_LIMITS[l.slug];
+      const publicCount = limit ? Math.min(l.items.length, limit) : l.items.length;
+      return `<li class="slot" data-list-card="${esc(l.slug)}">
+  <a href="/lists/${l.slug}/">
+    <h3>${esc(l.title)}</h3>
+    ${l.description ? `<p>${esc(l.description)}</p>` : ""}
+    <div class="strip" aria-hidden="true"${strip ? "" : " hidden"}>${strip}</div>
+    <div class="meta"><span data-list-count>${publicCount} ranked</span><span data-list-top${l.items[0] ? "" : " hidden"}>${l.items[0] ? `#1 ${esc(l.items[0].title)}` : ""}</span></div>
+  </a>
+</li>`;
+    })
+    .join("\n");
+}
+
+function homePage(site, lists) {
+  const projects = Array.isArray(site.projects) ? site.projects : [];
+  const projHtml = projects.length
+    ? `<ol class="slots">${projects.map(projectCard).join("\n")}</ol>`
+    : `<p class="empty">More projects coming soon.</p>`;
+  const listsHtml = lists.length
+    ? `<ol class="slots">${listCardsHtml(lists)}</ol>`
+    : `<p class="empty">No lists yet.</p>`;
+  return `<section class="list" aria-labelledby="projects-h">
+  <h2 id="projects-h">Projects</h2>
+  <div class="dialog menu">${projHtml}</div>
+</section>
+<section class="list" aria-labelledby="lists-h">
+  <h2 id="lists-h">Lists</h2>
+  <div class="dialog menu">${listsHtml}</div>
+</section>
+<script src="/lists/index-live.js" defer></script>`;
 }
 
 function postPage(p, prev, next) {
@@ -281,25 +326,7 @@ function listPage(site, list) {
 }
 
 function listsIndex(lists) {
-  const cards = lists
-    .map((l) => {
-      const strip = l.items
-        .slice(0, 6)
-        .filter((it) => it.cover)
-        .map((it) => `<img src="${esc(it.cover)}" alt="" loading="lazy">`)
-        .join("");
-      const limit = PUBLIC_LIMITS[l.slug];
-      const publicCount = limit ? Math.min(l.items.length, limit) : l.items.length;
-      return `<li class="slot" data-list-card="${esc(l.slug)}">
-  <a href="/lists/${l.slug}/">
-    <h3>${esc(l.title)}</h3>
-    ${l.description ? `<p>${esc(l.description)}</p>` : ""}
-    <div class="strip" aria-hidden="true"${strip ? "" : " hidden"}>${strip}</div>
-    <div class="meta"><span data-list-count>${publicCount} ranked</span><span data-list-top${l.items[0] ? "" : " hidden"}>${l.items[0] ? `#1 ${esc(l.items[0].title)}` : ""}</span></div>
-  </a>
-</li>`;
-    })
-    .join("\n");
+  const cards = listCardsHtml(lists);
   return `<article class="post page"><header><h1>Lists</h1><p class="lede">Things I love, ranked. #1 is the all-time favorite.</p></header></article>
 <section class="list" aria-label="Lists">
   <div class="dialog menu">${lists.length ? `<ol class="slots">${cards}</ol>` : '<p class="empty">No lists yet.</p>'}</div>
@@ -339,7 +366,8 @@ function build() {
   copyDir(path.join(ROOT, "public"), OUT);
   fs.copyFileSync(path.join(ROOT, "style.css"), path.join(OUT, "style.css"));
 
-  write("index.html", layout(site, { home: true, body: homePage(site, posts) }));
+  const lists = loadLists();
+  write("index.html", layout(site, { home: true, body: homePage(site, lists) }));
 
   posts.forEach((p, i) => {
     const body = postPage(p, posts[i + 1], posts[i - 1]);
@@ -354,7 +382,6 @@ function build() {
     write(`${slug}/index.html`, layout(site, { title: data.title, body: html, canonical: `/${slug}/` }));
   }
 
-  const lists = loadLists();
   write("lists/index.html", layout(site, { title: "Lists", description: "Things I love, ranked.", body: listsIndex(lists), canonical: "/lists/" }));
   for (const l of lists) {
     write(`lists/${l.slug}/index.html`, listPage(site, l));
@@ -363,7 +390,7 @@ function build() {
 
   write("404.html", layout(site, {
     title: "Not found",
-    body: `<div class="dialog lost"><p>This cartridge slot is empty. The page may have moved or never existed.</p><p><a href="/">Back to all posts</a></p></div>`,
+    body: `<div class="dialog lost"><p>This cartridge slot is empty. The page may have moved or never existed.</p><p><a href="/">Back to home</a></p></div>`,
   }));
   write("feed.xml", rss(site, posts.filter((p) => !p.draft)));
 
@@ -379,7 +406,7 @@ try {
 
 // ---------- dev server ----------
 if (DEV) {
-  const TYPES = { ".html": "text/html", ".css": "text/css", ".js": "text/javascript", ".svg": "image/svg+xml", ".png": "image/png", ".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".gif": "image/gif", ".webp": "image/webp", ".woff": "font/woff", ".ttf": "font/ttf", ".xml": "application/xml" };
+  const TYPES = { ".html": "text/html", ".css": "text/css", ".js": "text/javascript", ".wasm": "application/wasm", ".ips": "application/octet-stream", ".json": "application/json", ".svg": "image/svg+xml", ".png": "image/png", ".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".gif": "image/gif", ".webp": "image/webp", ".woff": "font/woff", ".ttf": "font/ttf", ".xml": "application/xml" };
   http
     .createServer((req, res) => {
       let p = decodeURIComponent(new URL(req.url, "http://x").pathname);

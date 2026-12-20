@@ -1,8 +1,17 @@
 {
-  "title": "Post-Ops",
-  "tagline": "Write-ups on the things I build: what worked, what broke, what I'd change.",
+  "title": "WeBeBrickit",
+  "tagline": "Fun projects, romhacks, and ranking lists.",
   "url": "https://webebrickit.com",
-  "author": "Your Name",
-  "intro": "Hi! These are post-ops on my projects: robots, romhacks, little computers, and whatever's on the bench next. Each one covers what I set out to do, what went wrong, and what I'd do differently.",
-  "defaultShell": "grape"
+  "author": "Stevi",
+  "defaultShell": "grape",
+  "projects": [
+    {
+      "title": "Pokémon Pinball — Tall View",
+      "href": "/pinball/",
+      "summary": "Play Pokémon Pinball with both halves of the table stacked vertically at once — custom Game Boy Color ROM hack + WebAssembly emulator.",
+      "tag": "GBC ROM Hack · WebAssembly",
+      "status": "working",
+      "statusLabel": "Playable"
+    }
+  ]
 }
