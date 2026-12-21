@@ -395,6 +395,24 @@ function build() {
   }));
   write("feed.xml", rss(site, posts.filter((p) => !p.draft)));
 
+  // Auto-index Morning Briefings in public/briefing/YYYY-MM-DD.html (newest first)
+  const briefingDir = path.join(ROOT, "public", "briefing");
+  if (fs.existsSync(briefingDir)) {
+    const issues = fs
+      .readdirSync(briefingDir)
+      .filter((f) => /^\d{4}-\d{2}-\d{2}\.html$/.test(f))
+      .sort()
+      .reverse()
+      .map((f) => {
+        const date = f.replace(/\.html$/, "");
+        const src = fs.readFileSync(path.join(briefingDir, f), "utf8");
+        const m = src.match(/<h1[^>]*>([\s\S]*?)<\/h1>/i);
+        const headline = m ? m[1].replace(/<[^>]+>/g, "").replace(/\s+/g, " ").trim() : date;
+        return { date, file: f, headline };
+      });
+    write("briefing/manifest.json", JSON.stringify({ issues }, null, 2));
+  }
+
   console.log(`Built ${posts.length} post(s) and ${lists.length} list(s) in ${Date.now() - t}ms${DEV ? " (drafts included)" : ""}`);
 }
 
