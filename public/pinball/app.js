@@ -191,33 +191,54 @@
   }
 
   // ---------------- Audio ----------------
-  async function ensureAudio() {
+  let audioInitPromise = null;
+  function ensureAudio() {
+    if (!Module) return;
+    // Allow game sound even when iPhone physical mute switch is on (iOS 17+)
+    try {
+      if (navigator.audioSession && navigator.audioSession.type !== 'playback') {
+        navigator.audioSession.type = 'playback';
+      }
+    } catch (_) {}
+
     if (!audioCtx) {
       const AC = window.AudioContext || window.webkitAudioContext;
       audioCtx = new AC();
-      try {
-        await audioCtx.audioWorklet.addModule('audio-worklet.js');
-        audioNode = new AudioWorkletNode(audioCtx, 'tallview-audio', {
-          numberOfInputs: 0,
-          numberOfOutputs: 1,
-          outputChannelCount: [2],
-          processorOptions: { srcRate: Module._tv_audio_sample_rate() },
-        });
-        audioNode.connect(audioCtx.destination);
-        audioNode.port.postMessage({ type: 'mute', muted });
-        audioReady = true;
-      } catch (err) {
-        console.error('AudioWorklet init failed:', err);
-      }
     }
-    if (audioCtx && audioCtx.state === 'suspended') {
-      await audioCtx.resume();
+    // Must call resume() synchronously inside the user gesture for iOS Safari
+    if (audioCtx.state === 'suspended' || audioCtx.state === 'interrupted') {
+      audioCtx.resume().catch(() => {});
+    }
+    if (!audioInitPromise) {
+      audioInitPromise = audioCtx.audioWorklet
+        .addModule('audio-worklet.js')
+        .then(() => {
+          audioNode = new AudioWorkletNode(audioCtx, 'tallview-audio', {
+            numberOfInputs: 0,
+            numberOfOutputs: 1,
+            outputChannelCount: [2],
+            processorOptions: { srcRate: Module._tv_audio_sample_rate() },
+          });
+          audioNode.connect(audioCtx.destination);
+          audioNode.port.postMessage({ type: 'mute', muted });
+          audioReady = true;
+          if (audioCtx.state !== 'running') {
+            audioCtx.resume().catch(() => {});
+          }
+        })
+        .catch((err) => {
+          console.error('AudioWorklet init failed:', err);
+          audioInitPromise = null;
+        });
     }
   }
 
   function unlockAudioOnGesture() {
     if (running) ensureAudio();
   }
+  window.addEventListener('touchstart', unlockAudioOnGesture, { passive: true });
+  window.addEventListener('touchend', unlockAudioOnGesture, { passive: true });
+  window.addEventListener('click', unlockAudioOnGesture);
   window.addEventListener('pointerdown', unlockAudioOnGesture);
   window.addEventListener('keydown', unlockAudioOnGesture);
 
