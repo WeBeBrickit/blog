@@ -72,7 +72,7 @@
       min-width: 0;
     }
 
-    .nav-btn, .direct-link {
+    .home-btn, .nav-btn, .direct-link {
       appearance: none;
       background: var(--yellow);
       color: var(--ink);
@@ -88,9 +88,10 @@
       align-items: center;
       justify-content: center;
       line-height: 1;
+      white-space: nowrap;
     }
 
-    .nav-btn:hover:not(:disabled), .direct-link:hover {
+    .home-btn:hover, .nav-btn:hover:not(:disabled), .direct-link:hover {
       background: var(--lime);
     }
 
@@ -133,13 +134,15 @@
     }
 
     @media (max-width: 540px) {
+      .brand {
+        gap: 6px;
+      }
       .brand-badge {
-        font-size: 19px;
-        padding: 3px 8px 2px;
+        display: none;
       }
       .issue-select {
-        max-width: 160px;
-        min-width: 120px;
+        max-width: 155px;
+        min-width: 115px;
         font-size: 13px;
       }
       .direct-link {
@@ -151,6 +154,7 @@
 <body>
   <nav class="topbar" aria-label="Morning Briefing Archive">
     <div class="brand">
+      <a class="home-btn" href="/" title="Back to WeBeBrickit home">&larr; Home</a>
       <a class="brand-badge" href="/briefing/">MORNING BRIEFING</a>
     </div>
     <div class="controls">

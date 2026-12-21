@@ -20,6 +20,14 @@
       "tag": "Raspberry Pi · 64×16 HUB75 · Python",
       "status": "working",
       "statusLabel": "Gallery"
+    },
+    {
+      "title": "Morning Briefing",
+      "href": "/briefing/",
+      "summary": "Daily Silver Age comic-styled briefing: projects, Atlanta weather & events, Lions/Wings/Sharks, Local AI watch checks, money market, and headlines — with full date archive.",
+      "tag": "Daily Digest · Archive",
+      "status": "working",
+      "statusLabel": "Daily"
     }
   ]
 }
