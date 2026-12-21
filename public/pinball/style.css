@@ -249,12 +249,12 @@ canvas#screen {
   letter-spacing: 0.4px;
   color: rgba(255, 255, 255, 0.92);
   text-shadow: 0 1px 3px rgba(0, 0, 0, 0.85);
-  border: 1.5px solid rgba(255, 255, 255, 0.45);
-  background: rgba(15, 17, 23, 0.44);
-  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.35);
+  border: 1.5px solid rgba(255, 255, 255, 0.34);
+  background: rgba(15, 17, 23, 0.24);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
   border-radius: 12px;
-  backdrop-filter: blur(3px);
-  -webkit-backdrop-filter: blur(3px);
+  backdrop-filter: blur(1.5px);
+  -webkit-backdrop-filter: blur(1.5px);
   touch-action: none;
   -webkit-user-select: none;
   user-select: none;
@@ -268,14 +268,14 @@ canvas#screen {
 
 .tz-left-flipper {
   left: 10px;
-  bottom: 14px;
+  bottom: 36px;
   width: 34%;
   height: 22%;
 }
 
 .tz-right-flipper {
   right: 10px;
-  bottom: 14px;
+  bottom: 36px;
   width: 34%;
   height: 22%;
 }
@@ -283,7 +283,7 @@ canvas#screen {
 .tz-tilt-up {
   left: 50%;
   transform: translateX(-50%);
-  bottom: 14px;
+  bottom: 36px;
   width: 24%;
   height: 10%;
 }
@@ -302,14 +302,14 @@ canvas#screen {
 
 .tz-up {
   left: 10px;
-  bottom: 26%;
+  bottom: calc(22% + 46px);
   width: 54px;
   height: 40px;
 }
 
 .tz-down {
   right: 10px;
-  bottom: 26%;
+  bottom: calc(22% + 46px);
   width: 54px;
   height: 40px;
 }
