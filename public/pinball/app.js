@@ -394,12 +394,12 @@
           m |= BTN.SELECT;
           break;
         case 'TILT_RIGHT':
-          // '<' button: Right Tilt (B) in-game; Up/Left navigation in menus
-          m |= inGame ? BTN.B : (BTN.UP | BTN.LEFT);
+          // '<' button: Tilt right (Down) in-game; Up/Left navigation in menus
+          m |= inGame ? BTN.DOWN : (BTN.UP | BTN.LEFT);
           break;
         case 'TILT_LEFT':
-          // '>' button: Left Tilt (Down) in-game; Down/Right navigation in menus
-          m |= inGame ? BTN.DOWN : (BTN.DOWN | BTN.RIGHT);
+          // '>' button: Tilt left (B) in-game; Down/Right navigation in menus
+          m |= inGame ? BTN.B : (BTN.DOWN | BTN.RIGHT);
           break;
       }
     }
