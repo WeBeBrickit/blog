@@ -145,6 +145,7 @@ function layout(site, { title, description, body, home = false, canonical = "/" 
     <ul>
       <li><a href="/">Home</a></li>
       <li><a href="/pinball/">Pinball</a></li>
+      <li><a href="/led/">LED</a></li>
       <li><a href="/lists/">Lists</a></li>
     </ul>
   </nav>${home ? hero(site) : ""}

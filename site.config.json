@@ -12,6 +12,14 @@
       "tag": "GBC ROM Hack · WebAssembly",
       "status": "working",
       "statusLabel": "Playable"
+    },
+    {
+      "title": "64×16 LED Scoreboard & Skit Gallery",
+      "href": "/led/",
+      "summary": "Raspberry Pi RGB LED matrix living-room display: live sports & goal celebrations, Doppler radar, 5-day forecast, fluid sims, 3D raymarching, and 25+ retro skits.",
+      "tag": "Raspberry Pi · 64×16 HUB75 · Python",
+      "status": "working",
+      "statusLabel": "Gallery"
     }
   ]
 }
