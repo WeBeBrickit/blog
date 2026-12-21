@@ -433,6 +433,23 @@
     if (document.hidden) saveSRAM(true);
   });
 
+  // Prevent iOS Safari double-tap zoom & pinch-zoom on the game stage
+  const stageEl = document.getElementById('dropZone');
+  let lastTouchEnd = 0;
+  stageEl.addEventListener('touchend', (e) => {
+    const now = Date.now();
+    if (now - lastTouchEnd <= 350) {
+      e.preventDefault();
+    }
+    lastTouchEnd = now;
+  }, { passive: false });
+  stageEl.addEventListener('touchstart', (e) => {
+    if (e.touches.length > 1) e.preventDefault();
+  }, { passive: false });
+  stageEl.addEventListener('dblclick', (e) => e.preventDefault());
+  document.addEventListener('gesturestart', (e) => e.preventDefault(), { passive: false });
+  document.addEventListener('gesturechange', (e) => e.preventDefault(), { passive: false });
+
   // Touch zones
   const activeTouches = new Map();
   function recomputeTouchMask() {
@@ -443,6 +460,7 @@
 
   document.querySelectorAll('.touch-zone').forEach((el) => {
     const bit = BTN[el.dataset.btn];
+    el.addEventListener('touchstart', (e) => e.preventDefault(), { passive: false });
     el.addEventListener('pointerdown', (e) => {
       e.preventDefault();
       el.setPointerCapture(e.pointerId);
