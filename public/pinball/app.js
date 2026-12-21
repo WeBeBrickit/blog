@@ -374,8 +374,40 @@
   }
 
   // ---------------- Main Loop ----------------
+  function computeTouchMask() {
+    if (!activeTouches.size) return 0;
+    const inGame = Module && Module._tv_in_pinball_game ? Module._tv_in_pinball_game() === 1 : true;
+    let m = 0;
+    for (const action of activeTouches.values()) {
+      switch (action) {
+        case 'START':
+          m |= BTN.START;
+          break;
+        case 'R_FLIPPER':
+          m |= BTN.A;
+          break;
+        case 'L_FLIPPER':
+          // Left flipper during gameplay; B (go back) in menus so it never triggers right-tilt in-game
+          m |= inGame ? BTN.LEFT : BTN.B;
+          break;
+        case 'TILT_UP':
+          m |= BTN.SELECT;
+          break;
+        case 'TILT_RIGHT':
+          // '<' button: Right Tilt (B) in-game; Up/Left navigation in menus
+          m |= inGame ? BTN.B : (BTN.UP | BTN.LEFT);
+          break;
+        case 'TILT_LEFT':
+          // '>' button: Left Tilt (Down) in-game; Down/Right navigation in menus
+          m |= inGame ? BTN.DOWN : (BTN.DOWN | BTN.RIGHT);
+          break;
+      }
+    }
+    return m;
+  }
+
   function stepFrame() {
-    const mask = keyMask | touchMask | pollGamepad();
+    const mask = keyMask | computeTouchMask() | pollGamepad();
     Module._tv_set_input(mask);
     const audioFrames = Module._tv_run_frame();
 
@@ -449,7 +481,7 @@
     }
   });
 
-  window.addEventListener('blur', () => { keyMask = 0; touchMask = 0; });
+  window.addEventListener('blur', () => { keyMask = 0; activeTouches.clear(); });
   document.addEventListener('visibilitychange', () => {
     if (document.hidden) saveSRAM(true);
   });
@@ -473,27 +505,20 @@
 
   // Touch zones
   const activeTouches = new Map();
-  function recomputeTouchMask() {
-    let m = 0;
-    for (const bit of activeTouches.values()) m |= bit;
-    touchMask = m;
-  }
 
   document.querySelectorAll('.touch-zone').forEach((el) => {
-    const bit = BTN[el.dataset.btn];
+    const action = el.dataset.action;
     el.addEventListener('touchstart', (e) => e.preventDefault(), { passive: false });
     el.addEventListener('pointerdown', (e) => {
       e.preventDefault();
       el.setPointerCapture(e.pointerId);
       el.classList.add('pressed');
-      activeTouches.set(e.pointerId, bit);
-      recomputeTouchMask();
+      activeTouches.set(e.pointerId, action);
       ensureAudio();
     });
     const release = (e) => {
       el.classList.remove('pressed');
       activeTouches.delete(e.pointerId);
-      recomputeTouchMask();
     };
     el.addEventListener('pointerup', release);
     el.addEventListener('pointercancel', release);

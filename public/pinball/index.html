@@ -8,7 +8,7 @@
   <meta name="theme-color" content="#0f1117" />
   <title>Pokémon Pinball — Tall View | WeBeBrickit</title>
   <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
-  <link rel="stylesheet" href="style.css?v=6" />
+  <link rel="stylesheet" href="style.css?v=7" />
   <style>
     .home-link {
       color: var(--muted);
@@ -72,13 +72,12 @@
 
       <button class="exit-full-btn" id="btnExitFull" title="Show toolbar">✕</button>
       <div class="touch-layer" id="touchLayer">
-        <div class="touch-zone tz-start" data-btn="START">START</div>
-        <div class="touch-zone tz-b" data-btn="B">B / TILT</div>
-        <div class="touch-zone tz-up" data-btn="UP">▲</div>
-        <div class="touch-zone tz-down" data-btn="DOWN">▼</div>
-        <div class="touch-zone tz-left-flipper" data-btn="LEFT">L FLIPPER</div>
-        <div class="touch-zone tz-tilt-up" data-btn="SELECT">TILT</div>
-        <div class="touch-zone tz-right-flipper" data-btn="A">R FLIPPER</div>
+        <div class="touch-zone tz-start" data-action="START">START</div>
+        <div class="touch-zone tz-up" data-action="TILT_RIGHT">&lt;</div>
+        <div class="touch-zone tz-down" data-action="TILT_LEFT">&gt;</div>
+        <div class="touch-zone tz-left-flipper" data-action="L_FLIPPER">L FLIPPER</div>
+        <div class="touch-zone tz-tilt-up" data-action="TILT_UP">TILT</div>
+        <div class="touch-zone tz-right-flipper" data-action="R_FLIPPER">R FLIPPER</div>
       </div>
     </main>
 
@@ -90,7 +89,7 @@
     </footer>
   </div>
 
-  <script src="gambatte_tallview.js"></script>
-  <script src="app.js?v=5"></script>
+  <script src="gambatte_tallview.js?v=7"></script>
+  <script src="app.js?v=7"></script>
 </body>
 </html>

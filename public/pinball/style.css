@@ -270,14 +270,14 @@ canvas#screen {
   left: 10px;
   bottom: 36px;
   width: 34%;
-  height: 22%;
+  height: calc(22% - 22px);
 }
 
 .tz-right-flipper {
   right: 10px;
   bottom: 36px;
   width: 34%;
-  height: 22%;
+  height: calc(22% - 22px);
 }
 
 .tz-tilt-up {
@@ -285,7 +285,8 @@ canvas#screen {
   transform: translateX(-50%);
   bottom: 36px;
   width: 24%;
-  height: 10%;
+  height: calc(10% - 22px);
+  min-height: 36px;
 }
 
 .tz-start {
@@ -294,24 +295,20 @@ canvas#screen {
   padding: 8px 12px;
 }
 
-.tz-b {
-  right: 10px;
-  top: 12px;
-  padding: 8px 14px;
-}
-
 .tz-up {
   left: 10px;
-  bottom: calc(22% + 46px);
+  bottom: 26%;
   width: 54px;
   height: 40px;
+  font-size: 16px;
 }
 
 .tz-down {
   right: 10px;
-  bottom: calc(22% + 46px);
+  bottom: 26%;
   width: 54px;
   height: 40px;
+  font-size: 16px;
 }
 
 /* Fullscreen / immersive mode (works on iOS Safari too) */
