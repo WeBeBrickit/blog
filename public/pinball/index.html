@@ -2,12 +2,13 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="theme-color" content="#0f1117" />
   <title>Pokémon Pinball — Tall View | WeBeBrickit</title>
   <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
-  <link rel="stylesheet" href="style.css?v=3" />
+  <link rel="stylesheet" href="style.css?v=4" />
   <style>
     .home-link {
       color: var(--muted);
@@ -69,6 +70,7 @@
         <div class="toast" id="toast"></div>
       </div>
 
+      <button class="exit-full-btn" id="btnExitFull" title="Show toolbar">✕</button>
       <div class="touch-layer" id="touchLayer">
         <div class="touch-zone tz-start" data-btn="START">START</div>
         <div class="touch-zone tz-b" data-btn="B">B / TILT</div>
@@ -89,6 +91,6 @@
   </div>
 
   <script src="gambatte_tallview.js"></script>
-  <script src="app.js?v=3"></script>
+  <script src="app.js?v=4"></script>
 </body>
 </html>

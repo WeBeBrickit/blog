@@ -513,11 +513,34 @@
       showToast('Game reset');
     }
   });
+  const appEl = document.querySelector('.app');
+  const btnExitFull = document.getElementById('btnExitFull');
+
+  function setFullscreenUi(on) {
+    appEl.classList.toggle('fullscreen-ui', on);
+    btnFull.classList.toggle('active', on);
+  }
+
   btnFull.addEventListener('click', () => {
-    if (!document.fullscreenElement) {
-      document.documentElement.requestFullscreen?.();
-    } else {
-      document.exitFullscreen?.();
+    const entering = !appEl.classList.contains('fullscreen-ui');
+    setFullscreenUi(entering);
+    if (entering) {
+      document.documentElement.requestFullscreen?.().catch?.(() => {});
+    } else if (document.fullscreenElement) {
+      document.exitFullscreen?.().catch?.(() => {});
+    }
+  });
+
+  btnExitFull?.addEventListener('click', () => {
+    setFullscreenUi(false);
+    if (document.fullscreenElement) {
+      document.exitFullscreen?.().catch?.(() => {});
+    }
+  });
+
+  document.addEventListener('fullscreenchange', () => {
+    if (!document.fullscreenElement && appEl.classList.contains('fullscreen-ui')) {
+      setFullscreenUi(false);
     }
   });
 
