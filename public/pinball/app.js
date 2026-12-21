@@ -602,7 +602,9 @@
   // ---------------- Boot ----------------
   async function boot() {
     try {
-      Module = await createGambatteTallView();
+      Module = await createGambatteTallView({
+        locateFile: (p) => `${p}?v=9`,
+      });
       requestAnimationFrame(loop);
 
       // 1. Check IndexedDB cached ROM for instant relaunch
