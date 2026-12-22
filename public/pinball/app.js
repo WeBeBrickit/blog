@@ -603,7 +603,7 @@
   async function boot() {
     try {
       Module = await createGambatteTallView({
-        locateFile: (p) => `${p}?v=15`,
+        locateFile: (p) => `${p}?v=16`,
       });
       requestAnimationFrame(loop);
 
