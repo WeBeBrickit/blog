@@ -14,6 +14,14 @@
       "statusLabel": "Playable"
     },
     {
+      "title": "Kirby's Pinball Land — 3-Tier Tall View",
+      "href": "/kirby-pinball/",
+      "summary": "Play Kirby's Pinball Land with all three tiers of each board stacked vertically (160×432) — works with both original GB and DX color ROMs.",
+      "tag": "GB/GBC · WebAssembly",
+      "status": "working",
+      "statusLabel": "Playable"
+    },
+    {
       "title": "64×16 LED Scoreboard & Skit Gallery",
       "href": "/led/",
       "summary": "Raspberry Pi RGB LED matrix living-room display: live sports & goal celebrations, Doppler radar, 5-day forecast, fluid sims, 3D raymarching, and 25+ retro skits.",

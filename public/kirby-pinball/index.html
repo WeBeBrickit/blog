@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="theme-color" content="#0f1117" />
+  <title>Kirby's Pinball Land — Tall View | WeBeBrickit</title>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  <link rel="stylesheet" href="/pinball/style.css?v=7" />
+  <style>
+    .home-link {
+      color: var(--muted);
+      text-decoration: none;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 4px 8px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: #1d2230;
+    }
+    .home-link:hover {
+      color: var(--text);
+      border-color: #3f4b66;
+    }
+    .badge.kirby {
+      background: rgba(244, 114, 182, 0.2);
+      color: #f9a8d4;
+      border-color: rgba(244, 114, 182, 0.4);
+    }
+    .overlay-drop .primary-btn {
+      background: #ec4899;
+      border-color: #f472b6;
+    }
+    .overlay-drop .primary-btn:hover {
+      background: #db2777;
+    }
+    .overlay-drop .sub {
+      font-size: 11px;
+      color: #6b768f;
+      max-width: 250px;
+      line-height: 1.4;
+    }
+    .screen-wrap {
+      aspect-ratio: 160 / 432;
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header class="toolbar">
+      <div class="brand">
+        <a class="home-link" href="/">← WeBeBrickit</a>
+        <span>Kirby's Pinball Land</span>
+        <span class="badge kirby" id="modeBadge">3-Tier Tall View</span>
+      </div>
+      <div class="controls">
+        <label class="file-btn" title="Load Kirby's Pinball Land (.gb or DX .gbc)">
+          Load ROM
+          <input type="file" id="romInput" accept=".gb,.gbc" />
+        </label>
+        <button id="btnSave" disabled title="Save State (F5)">Save</button>
+        <button id="btnLoad" disabled title="Load State (F7)">Load</button>
+        <button id="btnMute" title="Mute / Unmute (M)">Sound: On</button>
+        <button id="btnColor" title="Toggle GBC LCD Color Correction (for DX)">LCD Color: Off</button>
+        <button id="btnTouch" title="Toggle on-screen touch controls">Touch UI</button>
+        <button id="btnReset" disabled title="Reset Game">Reset</button>
+        <button id="btnFull" title="Fullscreen">Full</button>
+      </div>
+    </header>
+
+    <main class="stage" id="dropZone">
+      <div class="screen-wrap" id="screenWrap">
+        <canvas id="screen" width="160" height="432"></canvas>
+        <div class="overlay-drop" id="overlay">
+          <h2>Kirby's Pinball Land</h2>
+          <p id="overlayMsg">Initializing WebAssembly core…</p>
+          <label class="file-btn primary-btn" id="overlayPicker">
+            Choose Kirby's Pinball Land ROM
+            <input type="file" id="romInputOverlay" accept=".gb,.gbc" />
+          </label>
+          <p class="sub">Works with both the original <b>.gb</b> ROM and <b>Kirby's Pinball Land DX (.gbc)</b> — zero ROM patch required! Cached locally in your browser so you only pick it once.</p>
+        </div>
+        <div class="toast" id="toast"></div>
+      </div>
+
+      <button class="exit-full-btn" id="btnExitFull" title="Show toolbar">✕</button>
+      <div class="touch-layer" id="touchLayer">
+        <div class="touch-zone tz-start" data-action="START">START</div>
+        <div class="touch-zone tz-up" data-action="UP">▲</div>
+        <div class="touch-zone tz-down" data-action="DOWN">▼</div>
+        <div class="touch-zone tz-left-flipper" data-action="L_FLIPPER">L FLIPPER</div>
+        <div class="touch-zone tz-tilt-up" data-action="TILT">TILT</div>
+        <div class="touch-zone tz-right-flipper" data-action="R_FLIPPER">R FLIPPER</div>
+      </div>
+    </main>
+
+    <footer class="statusbar">
+      <div class="keys-hint">
+        <b>Flippers:</b> Left Arrow / X &nbsp;|&nbsp; <b>Tilt:</b> Z (B) &nbsp;|&nbsp; <b>D-Pad:</b> Arrows &nbsp;|&nbsp; <b>Start:</b> Enter &nbsp;|&nbsp; <b>State:</b> F5 / F7
+      </div>
+      <div id="fpsCounter">-- fps</div>
+    </footer>
+  </div>
+
+  <script src="/pinball/gambatte_tallview.js?v=10"></script>
+  <script src="app.js?v=1"></script>
+</body>
+</html>
