@@ -489,7 +489,7 @@
   async function boot() {
     try {
       Module = await createGambatteTallView({
-        locateFile: (p) => `/pinball/${p}?v=10`,
+        locateFile: (p) => `/pinball/${p}?v=11`,
       });
       requestAnimationFrame(loop);
 
