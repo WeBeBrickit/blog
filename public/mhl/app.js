@@ -33,8 +33,6 @@
   const liveBadgeText = el("liveBadgeText");
   const feedTag = el("feedTag");
   const video = el("streamVideo");
-  const btnCleanIce = el("btnCleanIce");
-  const broadcastStage = el("broadcastStage");
   const btnHorn = el("btnHorn");
   const btnTestGoal = el("btnTestGoal");
   const btnConfig = el("btnConfig");
@@ -229,7 +227,6 @@
     el("homeScore").textContent = home.score ?? 0;
     el("bugPeriod").textContent = periodLabel(state.period);
     el("bugTime").textContent = state.clock_str || "00:00";
-    el("maskTicker").textContent = `${(away.name || "AWAY").toUpperCase()} AT ${(home.name || "HOME").toUpperCase()} · MELTY HOCKEY LEAGUE · FOG-OF-WAR ROSTERS`;
 
     if (state.status === "LIVE") {
       liveBadge.className = "status-pill live";
@@ -461,12 +458,6 @@
   }
 
   // ---------- Controls ----------
-  btnCleanIce.addEventListener("click", () => {
-    const on = broadcastStage.classList.toggle("clean-ice");
-    btnCleanIce.textContent = on ? "Clean Ice: On" : "Clean Ice: Off";
-    btnCleanIce.classList.toggle("active", on);
-  });
-
   btnHorn.addEventListener("click", () => {
     hornEnabled = !hornEnabled;
     btnHorn.textContent = hornEnabled ? "Horn: On" : "Horn: Off";

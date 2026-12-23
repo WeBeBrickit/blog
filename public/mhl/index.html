@@ -21,7 +21,6 @@
         </span>
       </div>
       <div class="controls">
-        <button id="btnCleanIce" class="active" title="Mask the in-game Genesis scoreboard strip">Clean Ice: On</button>
         <button id="btnHorn" title="Toggle synthesized goal horn sound">Horn: Off</button>
         <button id="btnTestGoal" title="Fire a test goal event (local preview)">Test Goal</button>
         <button id="btnConfig" title="Configure stream & WebSocket endpoints">Feed Settings</button>
@@ -47,7 +46,7 @@
 
     <!-- Broadcast Stage (4:3 Genesis aspect ratio + Reactive HUD Overlays) -->
     <main class="broadcast-wrap">
-      <div class="stage clean-ice" id="broadcastStage">
+      <div class="stage" id="broadcastStage">
         <!-- Animated Retro Ice-Rink Standby / Demo Backdrop -->
         <canvas id="rinkCanvas" width="640" height="448"></canvas>
 
@@ -117,11 +116,6 @@
           </div>
         </div>
 
-        <!-- Clean Ice Bottom Mask (hides in-game Genesis scoreboard strip) -->
-        <div class="ingame-hud-mask" id="ingameHudMask">
-          <span class="mask-ticker" id="maskTicker">MELTY HOCKEY LEAGUE · LIVE BROADCAST · ATTRIBUTES HIDDEN</span>
-        </div>
-
         <!-- Video Sound Unmute Button (shown when live video is active) -->
         <button class="video-unmute hidden" id="btnVideoSound">🔇 Unmute Game Audio</button>
       </div>
@@ -185,6 +179,6 @@
 
   <!-- Optional HLS.js for LL-HLS fallback -->
   <script src="https://cdn.jsdelivr.net/npm/hls.js@1.5.17/dist/hls.min.js"></script>
-  <script src="app.js?v=3"></script>
+  <script src="app.js?v=4"></script>
 </body>
 </html>
