@@ -32,13 +32,13 @@
     <section class="config-drawer hidden" id="configDrawer">
       <div class="config-row">
         <label>State WebSocket
-          <input type="text" id="cfgWs" placeholder="ws://127.0.0.1:8765/ws" />
+          <input type="text" id="cfgWs" placeholder="wss://var-trainers-newest-brunette.trycloudflare.com/ws" />
         </label>
-        <label>WebRTC (WHEP) URL
-          <input type="text" id="cfgWhep" placeholder="http://127.0.0.1:8889/mhl/whep" />
+        <label>WebRTC (WHEP) URL (optional)
+          <input type="text" id="cfgWhep" placeholder="(optional)" />
         </label>
-        <label>HLS Fallback URL
-          <input type="text" id="cfgHls" placeholder="http://127.0.0.1:8890/mhl/index.m3u8" />
+        <label>HLS Stream URL
+          <input type="text" id="cfgHls" placeholder="https://fold-charger-argued-tsunami.trycloudflare.com/mhl/index.m3u8" />
         </label>
         <button class="primary" id="btnApplyCfg">Reconnect</button>
       </div>
@@ -173,6 +173,6 @@
 
   <!-- Optional HLS.js for LL-HLS fallback -->
   <script src="https://cdn.jsdelivr.net/npm/hls.js@1.5.17/dist/hls.min.js"></script>
-  <script src="app.js?v=1"></script>
+  <script src="app.js?v=2"></script>
 </body>
 </html>

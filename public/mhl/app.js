@@ -11,12 +11,20 @@
   ];
   const TEAM_BY_ABBR = Object.fromEntries(TEAM_META.map(t => [t.abbr, t]));
 
-  // Config (query params override localStorage override defaults)
+  // Default live endpoints (Cloudflare Quick Tunnels for current test session)
+  const DEFAULT_WS  = "wss://var-trainers-newest-brunette.trycloudflare.com/ws";
+  const DEFAULT_HLS = "https://fold-charger-argued-tsunami.trycloudflare.com/mhl/index.m3u8";
+
+  // Config (query params override saved settings override live defaults)
   const qs = new URLSearchParams(location.search);
+  const isLocalHost = location.hostname === "localhost" || location.hostname === "127.0.0.1";
+  const savedWs = localStorage.getItem("mhl_ws");
+  const savedHls = localStorage.getItem("mhl_hls");
+  const savedWhep = localStorage.getItem("mhl_whep");
   const cfg = {
-    ws:   qs.get("ws")   || localStorage.getItem("mhl_ws")   || "ws://127.0.0.1:8765/ws",
-    whep: qs.get("whep") || localStorage.getItem("mhl_whep") || "http://127.0.0.1:8889/mhl/whep",
-    hls:  qs.get("hls")  || localStorage.getItem("mhl_hls")  || "http://127.0.0.1:8890/mhl/index.m3u8",
+    ws:   qs.get("ws")   || (savedWs && (isLocalHost || !savedWs.includes("127.0.0.1")) ? savedWs : "")   || DEFAULT_WS,
+    whep: qs.get("whep") || (savedWhep && (isLocalHost || !savedWhep.includes("127.0.0.1")) ? savedWhep : "") || "",
+    hls:  qs.get("hls")  || (savedHls && (isLocalHost || !savedHls.includes("127.0.0.1")) ? savedHls : "") || DEFAULT_HLS,
   };
 
   // DOM refs
