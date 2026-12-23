@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#0b0e14" />
   <title>Melty Hockey League — Live Broadcast | WeBeBrickit</title>
   <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
-  <link rel="stylesheet" href="style.css?v=1" />
+  <link rel="stylesheet" href="style.css?v=2" />
 </head>
 <body>
   <div class="mhl-app">
@@ -21,6 +21,7 @@
         </span>
       </div>
       <div class="controls">
+        <button id="btnCleanIce" class="active" title="Mask the in-game Genesis scoreboard strip">Clean Ice: On</button>
         <button id="btnHorn" title="Toggle synthesized goal horn sound">Horn: Off</button>
         <button id="btnTestGoal" title="Fire a test goal event (local preview)">Test Goal</button>
         <button id="btnConfig" title="Configure stream & WebSocket endpoints">Feed Settings</button>
@@ -46,7 +47,7 @@
 
     <!-- Broadcast Stage (4:3 Genesis aspect ratio + Reactive HUD Overlays) -->
     <main class="broadcast-wrap">
-      <div class="stage" id="broadcastStage">
+      <div class="stage clean-ice" id="broadcastStage">
         <!-- Animated Retro Ice-Rink Standby / Demo Backdrop -->
         <canvas id="rinkCanvas" width="640" height="448"></canvas>
 
@@ -61,11 +62,13 @@
           <div class="bug-brand">MHL</div>
           <div class="bug-team" id="bugAway">
             <span class="team-stripe" id="awayStripe"></span>
+            <img class="pixel-logo bug-logo" id="awayLogo" src="logos/MF.png" alt="MF" />
             <span class="team-abbr" id="awayAbbr">MF</span>
             <span class="team-score" id="awayScore">0</span>
           </div>
           <div class="bug-team" id="bugHome">
             <span class="team-stripe" id="homeStripe"></span>
+            <img class="pixel-logo bug-logo" id="homeLogo" src="logos/DTF.png" alt="DTF" />
             <span class="team-abbr" id="homeAbbr">DTF</span>
             <span class="team-score" id="homeScore">0</span>
           </div>
@@ -85,6 +88,7 @@
             <div class="lamp-bulb"></div>
           </div>
           <div class="goal-banner" id="goalBanner">
+            <img class="pixel-logo goal-logo" id="goalLogo" src="logos/MF.png" alt="" />
             <div class="goal-kicker">MELTY HOCKEY LEAGUE</div>
             <div class="goal-word">GOAL!!</div>
             <div class="goal-team" id="goalTeamName">MONTREAL FONDUE</div>
@@ -98,6 +102,7 @@
             <div class="slate-kicker" id="slateKicker">END OF 1ST PERIOD</div>
             <div class="slate-matchup">
               <div class="slate-side">
+                <img class="pixel-logo slate-logo" id="slateAwayLogo" src="logos/MF.png" alt="" />
                 <span class="slate-abbr" id="slateAwayAbbr">MF</span>
                 <span class="slate-score" id="slateAwayScore">0</span>
               </div>
@@ -105,10 +110,16 @@
               <div class="slate-side">
                 <span class="slate-score" id="slateHomeScore">0</span>
                 <span class="slate-abbr" id="slateHomeAbbr">DTF</span>
+                <img class="pixel-logo slate-logo" id="slateHomeLogo" src="logos/DTF.png" alt="" />
               </div>
             </div>
             <div class="slate-sub" id="slateSub">NEXT PERIOD STARTING SOON</div>
           </div>
+        </div>
+
+        <!-- Clean Ice Bottom Mask (hides in-game Genesis scoreboard strip) -->
+        <div class="ingame-hud-mask" id="ingameHudMask">
+          <span class="mask-ticker" id="maskTicker">MELTY HOCKEY LEAGUE · LIVE BROADCAST · ATTRIBUTES HIDDEN</span>
         </div>
 
         <!-- Video Sound Unmute Button (shown when live video is active) -->
@@ -148,7 +159,7 @@
       <div class="card roster-card">
         <div class="card-head">
           <h2>MHL Rosters</h2>
-          <span class="muted">8 Custom Teams · 160 Players</span>
+          <span class="fog-badge" title="True ROM attributes are hidden from viewers and AI coaches">🔒 Attributes Hidden · On-Ice Stats Only</span>
         </div>
         <div class="team-tabs" id="teamTabs"></div>
         <div class="roster-table-wrap">
@@ -158,10 +169,11 @@
                 <th>#</th>
                 <th>Player</th>
                 <th>POS</th>
-                <th title="Speed">SPD</th>
-                <th title="Shot Power">SHT</th>
-                <th title="Checking">CHK</th>
-                <th title="Fighting">FGT</th>
+                <th title="Games Played">GP</th>
+                <th title="Goals">G</th>
+                <th title="Assists">A</th>
+                <th title="Points">PTS</th>
+                <th title="Penalty Minutes">PIM</th>
               </tr>
             </thead>
             <tbody id="rosterBody"></tbody>
@@ -173,6 +185,6 @@
 
   <!-- Optional HLS.js for LL-HLS fallback -->
   <script src="https://cdn.jsdelivr.net/npm/hls.js@1.5.17/dist/hls.min.js"></script>
-  <script src="app.js?v=2"></script>
+  <script src="app.js?v=3"></script>
 </body>
 </html>

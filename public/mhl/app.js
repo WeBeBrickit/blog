@@ -33,6 +33,8 @@
   const liveBadgeText = el("liveBadgeText");
   const feedTag = el("feedTag");
   const video = el("streamVideo");
+  const btnCleanIce = el("btnCleanIce");
+  const broadcastStage = el("broadcastStage");
   const btnHorn = el("btnHorn");
   const btnTestGoal = el("btnTestGoal");
   const btnConfig = el("btnConfig");
@@ -217,12 +219,17 @@
 
     el("awayStripe").style.background = away.primary || "#c8102e";
     el("homeStripe").style.background = home.primary || "#e63946";
+    el("awayLogo").src = `logos/${away.abbr || "MF"}.png`;
+    el("awayLogo").alt = away.abbr || "AWY";
+    el("homeLogo").src = `logos/${home.abbr || "DTF"}.png`;
+    el("homeLogo").alt = home.abbr || "HME";
     el("awayAbbr").textContent = away.abbr || "AWY";
     el("homeAbbr").textContent = home.abbr || "HME";
     el("awayScore").textContent = away.score ?? 0;
     el("homeScore").textContent = home.score ?? 0;
     el("bugPeriod").textContent = periodLabel(state.period);
     el("bugTime").textContent = state.clock_str || "00:00";
+    el("maskTicker").textContent = `${(away.name || "AWAY").toUpperCase()} AT ${(home.name || "HOME").toUpperCase()} · MELTY HOCKEY LEAGUE · FOG-OF-WAR ROSTERS`;
 
     if (state.status === "LIVE") {
       liveBadge.className = "status-pill live";
@@ -245,6 +252,8 @@
     const banner = el("goalBanner");
     banner.style.setProperty("--goal-primary", team.primary || "#c8102e");
     banner.style.setProperty("--goal-secondary", team.secondary || "#f6c945");
+    el("goalLogo").src = `logos/${team.abbr || "MF"}.png`;
+    el("goalLogo").alt = team.abbr || "";
     el("goalTeamName").textContent = (team.name || "GOAL").toUpperCase();
     el("goalScorer").textContent = evt.scorer ? `SCORED BY ${evt.scorer}` : "";
 
@@ -259,6 +268,8 @@
 
   function showSlate(kicker, sub, ms = 4200) {
     el("slateKicker").textContent = kicker;
+    el("slateAwayLogo").src = `logos/${currentState.away.abbr || "MF"}.png`;
+    el("slateHomeLogo").src = `logos/${currentState.home.abbr || "DTF"}.png`;
     el("slateAwayAbbr").textContent = currentState.away.abbr;
     el("slateAwayScore").textContent = currentState.away.score;
     el("slateHomeAbbr").textContent = currentState.home.abbr;
@@ -294,9 +305,8 @@
       (b.pts - a.pts) || ((b.gf - b.ga) - (a.gf - a.ga)) || (b.gf - a.gf)
     );
     el("standingsBody").innerHTML = rows.map(r => {
-      const meta = TEAM_BY_ABBR[r.abbr] || { primary: "#38bdf8" };
       return `<tr>
-        <td><span class="team-dot" style="background:${meta.primary}"></span><b>${r.abbr}</b> <span class="muted">${r.name}</span></td>
+        <td><img class="pixel-logo table-logo" src="logos/${r.abbr}.png" alt="${r.abbr}" /><b>${r.abbr}</b> <span class="muted">${r.name}</span></td>
         <td>${r.w}</td><td>${r.l}</td><td>${r.gf}</td><td>${r.ga}</td>
         <td class="pts-cell">${r.pts}</td>
       </tr>`;
@@ -334,25 +344,25 @@
 
       function selectTeam(idx) {
         const team = teams[idx];
-        const meta = TEAM_META[idx] || { primary: "#38bdf8" };
         [...tabsEl.children].forEach((b, i) => b.classList.toggle("active", i === idx));
         bodyEl.innerHTML = (team.players || []).map(p => {
-          const s = p.stats || {};
+          const s = p.season || { gp: 0, g: 0, a: 0, pts: 0, pim: 0 };
           return `<tr>
-            <td class="muted">${s.jersey ?? "-"}</td>
+            <td class="muted">${p.jersey ?? "-"}</td>
             <td><b>${p.name}</b></td>
             <td><span class="pos-pill ${p.is_goalie ? "g" : ""}">${p.is_goalie ? "G" : "SK"}</span></td>
-            <td>${s.speed ?? "-"}</td>
-            <td>${s.shot_power ?? "-"}</td>
-            <td>${s.checking ?? "-"}</td>
-            <td>${s.fighting ?? "-"}</td>
+            <td>${s.gp}</td>
+            <td>${s.g}</td>
+            <td>${s.a}</td>
+            <td class="pts-cell">${s.pts}</td>
+            <td>${s.pim}</td>
           </tr>`;
         }).join("");
       }
 
       tabsEl.innerHTML = teams.map((t, i) => {
         const meta = TEAM_META[i] || { primary: "#38bdf8" };
-        return `<button class="team-tab" style="--tab-color:${meta.primary}" data-idx="${i}">${t.abbr}</button>`;
+        return `<button class="team-tab" style="--tab-color:${meta.primary}" data-idx="${i}"><img class="pixel-logo tab-logo" src="logos/${t.abbr}.png" alt="" />${t.abbr}</button>`;
       }).join("");
       tabsEl.addEventListener("click", (e) => {
         const btn = e.target.closest(".team-tab");
@@ -451,6 +461,12 @@
   }
 
   // ---------- Controls ----------
+  btnCleanIce.addEventListener("click", () => {
+    const on = broadcastStage.classList.toggle("clean-ice");
+    btnCleanIce.textContent = on ? "Clean Ice: On" : "Clean Ice: Off";
+    btnCleanIce.classList.toggle("active", on);
+  });
+
   btnHorn.addEventListener("click", () => {
     hornEnabled = !hornEnabled;
     btnHorn.textContent = hornEnabled ? "Horn: On" : "Horn: Off";
