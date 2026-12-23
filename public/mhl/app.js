@@ -1,0 +1,490 @@
+(() => {
+  const TEAM_META = [
+    { id: 0, rom_index: 22, name: "Montreal Fondue", abbr: "MF",  primary: "#c8102e", secondary: "#f6c945" },
+    { id: 1, rom_index: 23, name: "Osaka Worm",      abbr: "OWO", primary: "#ff4d94", secondary: "#20e3b2" },
+    { id: 2, rom_index: 24, name: "London Onion",    abbr: "LOO", primary: "#6c3ce9", secondary: "#d6ff58" },
+    { id: 3, rom_index: 25, name: "Bombay Cats",     abbr: "BBC", primary: "#ff7a00", secondary: "#fde68a" },
+    { id: 4, rom_index: 26, name: "San Jose Dioses", abbr: "SJD", primary: "#00808c", secondary: "#f4a261" },
+    { id: 5, rom_index: 27, name: "Detroit Funk",    abbr: "DTF", primary: "#e63946", secondary: "#ffffff" },
+    { id: 6, rom_index: 28, name: "New York Aroma",  abbr: "NYA", primary: "#1d4ed8", secondary: "#fb923c" },
+    { id: 7, rom_index: 29, name: "Atlanta So Sos",  abbr: "ASS", primary: "#10b981", secondary: "#facc15" },
+  ];
+  const TEAM_BY_ABBR = Object.fromEntries(TEAM_META.map(t => [t.abbr, t]));
+
+  // Config (query params override localStorage override defaults)
+  const qs = new URLSearchParams(location.search);
+  const cfg = {
+    ws:   qs.get("ws")   || localStorage.getItem("mhl_ws")   || "ws://127.0.0.1:8765/ws",
+    whep: qs.get("whep") || localStorage.getItem("mhl_whep") || "http://127.0.0.1:8889/mhl/whep",
+    hls:  qs.get("hls")  || localStorage.getItem("mhl_hls")  || "http://127.0.0.1:8890/mhl/index.m3u8",
+  };
+
+  // DOM refs
+  const el = (id) => document.getElementById(id);
+  const liveBadge = el("liveBadge");
+  const liveBadgeText = el("liveBadgeText");
+  const feedTag = el("feedTag");
+  const video = el("streamVideo");
+  const btnHorn = el("btnHorn");
+  const btnTestGoal = el("btnTestGoal");
+  const btnConfig = el("btnConfig");
+  const btnFull = el("btnFull");
+  const btnVideoSound = el("btnVideoSound");
+  const configDrawer = el("configDrawer");
+  const cfgWs = el("cfgWs");
+  const cfgWhep = el("cfgWhep");
+  const cfgHls = el("cfgHls");
+
+  cfgWs.value = cfg.ws;
+  cfgWhep.value = cfg.whep;
+  cfgHls.value = cfg.hls;
+
+  let hornEnabled = false;
+  let audioCtx = null;
+  let ws = null;
+  let pc = null;
+  let hls = null;
+  let goalTimer = null;
+  let slateTimer = null;
+  let currentState = {
+    away: { ...TEAM_META[0], score: 0 },
+    home: { ...TEAM_META[5], score: 0 },
+    period: 1,
+    clock_str: "05:00",
+    status: "OFFLINE",
+  };
+
+  // ---------- Synthesized Arena Goal Horn (Web Audio API) ----------
+  function playGoalHorn() {
+    if (!hornEnabled) return;
+    try {
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      if (audioCtx.state === "suspended") audioCtx.resume();
+      const now = audioCtx.currentTime;
+      const master = audioCtx.createGain();
+      master.gain.setValueAtTime(0.001, now);
+      master.gain.exponentialRampToValueAtTime(0.22, now + 0.08);
+      master.gain.setValueAtTime(0.22, now + 1.55);
+      master.gain.exponentialRampToValueAtTime(0.001, now + 2.05);
+      master.connect(audioCtx.destination);
+
+      // Classic hockey arena horn chord (detuned brassy sawtooths)
+      [116.54, 146.83, 174.61, 233.08].forEach((freq, i) => {
+        const osc = audioCtx.createOscillator();
+        const filt = audioCtx.createBiquadFilter();
+        osc.type = "sawtooth";
+        osc.frequency.setValueAtTime(freq + (i % 2 ? 0.8 : -0.6), now);
+        filt.type = "lowpass";
+        filt.frequency.setValueAtTime(720, now);
+        osc.connect(filt);
+        filt.connect(master);
+        osc.start(now);
+        osc.stop(now + 2.1);
+      });
+    } catch (_) {}
+  }
+
+  // ---------- Spark / Confetti FX Canvas ----------
+  const fxCanvas = el("fxCanvas");
+  const fxCtx = fxCanvas.getContext("2d");
+  let particles = [];
+
+  function spawnGoalParticles(primary, secondary) {
+    for (let i = 0; i < 85; i++) {
+      const angle = Math.random() * Math.PI * 2;
+      const speed = 2.2 + Math.random() * 6.5;
+      particles.push({
+        x: fxCanvas.width / 2,
+        y: fxCanvas.height / 2,
+        vx: Math.cos(angle) * speed,
+        vy: Math.sin(angle) * speed - 2.0,
+        size: 3 + Math.random() * 5,
+        color: i % 3 === 0 ? "#ffffff" : (i % 2 === 0 ? primary : secondary),
+        life: 1.0,
+      });
+    }
+  }
+
+  // ---------- Animated Retro Ice-Rink Standby Backdrop ----------
+  const rinkCanvas = el("rinkCanvas");
+  const rCtx = rinkCanvas.getContext("2d");
+  const puck = { x: 320, y: 224, vx: 3.1, vy: 2.1, trail: [] };
+
+  function renderRinkAndFx() {
+    // Ice surface
+    const w = rinkCanvas.width, h = rinkCanvas.height;
+    rCtx.fillStyle = "#0e1726";
+    rCtx.fillRect(0, 0, w, h);
+
+    // Subtle ice sheen
+    const grad = rCtx.createRadialGradient(w / 2, h / 2, 40, w / 2, h / 2, 340);
+    grad.addColorStop(0, "rgba(56, 189, 248, 0.14)");
+    grad.addColorStop(1, "rgba(15, 23, 42, 0.0)");
+    rCtx.fillStyle = grad;
+    rCtx.fillRect(0, 0, w, h);
+
+    // Rink boards
+    rCtx.strokeStyle = "rgba(148, 163, 184, 0.25)";
+    rCtx.lineWidth = 4;
+    rCtx.strokeRect(24, 24, w - 48, h - 48);
+
+    // Center red line & blue lines
+    rCtx.strokeStyle = "rgba(239, 68, 68, 0.45)";
+    rCtx.lineWidth = 4;
+    rCtx.beginPath(); rCtx.moveTo(w / 2, 26); rCtx.lineTo(w / 2, h - 26); rCtx.stroke();
+
+    rCtx.strokeStyle = "rgba(59, 130, 246, 0.45)";
+    rCtx.lineWidth = 4;
+    [w * 0.34, w * 0.66].forEach(x => {
+      rCtx.beginPath(); rCtx.moveTo(x, 26); rCtx.lineTo(x, h - 26); rCtx.stroke();
+    });
+
+    // Center ice circle + MHL watermark
+    rCtx.strokeStyle = "rgba(56, 189, 248, 0.35)";
+    rCtx.lineWidth = 2.5;
+    rCtx.beginPath(); rCtx.arc(w / 2, h / 2, 54, 0, Math.PI * 2); rCtx.stroke();
+
+    rCtx.fillStyle = "rgba(226, 232, 240, 0.12)";
+    rCtx.font = "900 32px sans-serif";
+    rCtx.textAlign = "center";
+    rCtx.textBaseline = "middle";
+    rCtx.fillText("MHL", w / 2, h / 2);
+
+    // Creases
+    rCtx.strokeStyle = "rgba(239, 68, 68, 0.35)";
+    rCtx.beginPath(); rCtx.arc(54, h / 2, 34, -Math.PI / 2, Math.PI / 2); rCtx.stroke();
+    rCtx.beginPath(); rCtx.arc(w - 54, h / 2, 34, Math.PI / 2, (3 * Math.PI) / 2); rCtx.stroke();
+
+    // Animated gliding puck
+    puck.x += puck.vx;
+    puck.y += puck.vy;
+    if (puck.x < 36 || puck.x > w - 36) puck.vx *= -1;
+    if (puck.y < 36 || puck.y > h - 36) puck.vy *= -1;
+    puck.trail.push({ x: puck.x, y: puck.y });
+    if (puck.trail.length > 14) puck.trail.shift();
+
+    puck.trail.forEach((pt, idx) => {
+      rCtx.fillStyle = `rgba(56, 189, 248, ${(idx / puck.trail.length) * 0.25})`;
+      rCtx.beginPath(); rCtx.arc(pt.x, pt.y, 4, 0, Math.PI * 2); rCtx.fill();
+    });
+    rCtx.fillStyle = "#020617";
+    rCtx.strokeStyle = "#38bdf8";
+    rCtx.lineWidth = 2;
+    rCtx.beginPath(); rCtx.arc(puck.x, puck.y, 6, 0, Math.PI * 2); rCtx.fill(); rCtx.stroke();
+
+    // FX particles
+    fxCtx.clearRect(0, 0, fxCanvas.width, fxCanvas.height);
+    if (particles.length) {
+      particles = particles.filter(p => p.life > 0.02);
+      for (const p of particles) {
+        p.x += p.vx;
+        p.y += p.vy;
+        p.vy += 0.14;
+        p.life -= 0.018;
+        fxCtx.globalAlpha = Math.max(0, p.life);
+        fxCtx.fillStyle = p.color;
+        fxCtx.fillRect(p.x, p.y, p.size, p.size);
+      }
+      fxCtx.globalAlpha = 1;
+    }
+
+    requestAnimationFrame(renderRinkAndFx);
+  }
+  requestAnimationFrame(renderRinkAndFx);
+
+  // ---------- Reactive HUD Updates ----------
+  function periodLabel(p) {
+    if (p === 1) return "1ST";
+    if (p === 2) return "2ND";
+    if (p === 3) return "3RD";
+    if (p >= 4) return "FINAL";
+    return "PRE";
+  }
+
+  function applyState(state) {
+    if (!state) return;
+    currentState = state;
+    const away = state.away || TEAM_META[0];
+    const home = state.home || TEAM_META[5];
+
+    el("awayStripe").style.background = away.primary || "#c8102e";
+    el("homeStripe").style.background = home.primary || "#e63946";
+    el("awayAbbr").textContent = away.abbr || "AWY";
+    el("homeAbbr").textContent = home.abbr || "HME";
+    el("awayScore").textContent = away.score ?? 0;
+    el("homeScore").textContent = home.score ?? 0;
+    el("bugPeriod").textContent = periodLabel(state.period);
+    el("bugTime").textContent = state.clock_str || "00:00";
+
+    if (state.status === "LIVE") {
+      liveBadge.className = "status-pill live";
+      liveBadgeText.textContent = "LIVE";
+    } else if (state.status === "DEMO_LIVE") {
+      liveBadge.className = "status-pill demo";
+      liveBadgeText.textContent = "DEMO LIVE";
+    } else {
+      liveBadge.className = "status-pill offline";
+      liveBadgeText.textContent = state.status === "WAITING_FOR_RETROARCH" ? "WAITING FOR GAME" : "OFFLINE";
+    }
+  }
+
+  function showGoal(evt) {
+    const team = evt.team || (evt.side === "away" ? currentState.away : currentState.home);
+    const bugEl = evt.side === "away" ? el("bugAway") : el("bugHome");
+    bugEl.classList.add("scored");
+    setTimeout(() => bugEl.classList.remove("scored"), 2800);
+
+    const banner = el("goalBanner");
+    banner.style.setProperty("--goal-primary", team.primary || "#c8102e");
+    banner.style.setProperty("--goal-secondary", team.secondary || "#f6c945");
+    el("goalTeamName").textContent = (team.name || "GOAL").toUpperCase();
+    el("goalScorer").textContent = evt.scorer ? `SCORED BY ${evt.scorer}` : "";
+
+    const ov = el("goalOverlay");
+    ov.classList.remove("hidden");
+    spawnGoalParticles(team.primary || "#ef4444", team.secondary || "#facc15");
+    playGoalHorn();
+
+    clearTimeout(goalTimer);
+    goalTimer = setTimeout(() => ov.classList.add("hidden"), 3400);
+  }
+
+  function showSlate(kicker, sub, ms = 4200) {
+    el("slateKicker").textContent = kicker;
+    el("slateAwayAbbr").textContent = currentState.away.abbr;
+    el("slateAwayScore").textContent = currentState.away.score;
+    el("slateHomeAbbr").textContent = currentState.home.abbr;
+    el("slateHomeScore").textContent = currentState.home.score;
+    el("slateSub").textContent = sub;
+
+    const ov = el("slateOverlay");
+    ov.classList.remove("hidden");
+    clearTimeout(slateTimer);
+    slateTimer = setTimeout(() => ov.classList.add("hidden"), ms);
+  }
+
+  function handleEvent(evt) {
+    if (!evt) return;
+    if (evt.type === "goal") {
+      showGoal(evt);
+    } else if (evt.type === "period_end") {
+      showSlate(`END OF ${periodLabel(evt.finished_period)} PERIOD`, "INTERMISSION · NEXT PERIOD SOON", 4000);
+    } else if (evt.type === "game_end") {
+      const a = currentState.away, h = currentState.home;
+      const winner = h.score >= a.score ? h.name : a.name;
+      showSlate("FINAL SCORE", `${winner.toUpperCase()} WINS!`, 5500);
+    } else if (evt.type === "game_start") {
+      showSlate("PUCK DROP", `${currentState.away.name} AT ${currentState.home.name}`.toUpperCase(), 2600);
+    }
+  }
+
+  // ---------- Standings & Recent Games ----------
+  function renderStandings(standings) {
+    if (!standings || !standings.teams) return;
+    el("seasonLabel").textContent = standings.season || "Season 1";
+    const rows = Object.values(standings.teams).sort((a, b) =>
+      (b.pts - a.pts) || ((b.gf - b.ga) - (a.gf - a.ga)) || (b.gf - a.gf)
+    );
+    el("standingsBody").innerHTML = rows.map(r => {
+      const meta = TEAM_BY_ABBR[r.abbr] || { primary: "#38bdf8" };
+      return `<tr>
+        <td><span class="team-dot" style="background:${meta.primary}"></span><b>${r.abbr}</b> <span class="muted">${r.name}</span></td>
+        <td>${r.w}</td><td>${r.l}</td><td>${r.gf}</td><td>${r.ga}</td>
+        <td class="pts-cell">${r.pts}</td>
+      </tr>`;
+    }).join("");
+
+    const recent = standings.recent || [];
+    el("recentGames").innerHTML = recent.length
+      ? recent.slice(0, 6).map(g =>
+          `<div class="recent-item">
+            <span>${g.away} <b>${g.away_score}</b> — <b>${g.home_score}</b> ${g.home}</span>
+            <span class="muted">FINAL (${g.winner})</span>
+          </div>`
+        ).join("")
+      : `<div class="muted small">Waiting for completed games…</div>`;
+  }
+
+  // Default empty standings before WS connects
+  renderStandings({
+    season: "Season 1",
+    teams: Object.fromEntries(TEAM_META.map(t => [t.abbr, { abbr: t.abbr, name: t.name, w: 0, l: 0, gf: 0, ga: 0, pts: 0 }])),
+    recent: [],
+  });
+
+  // ---------- Roster Explorer (static fallback + live) ----------
+  async function loadRosters() {
+    try {
+      const res = await fetch("roster.json");
+      if (!res.ok) return;
+      const data = await res.json();
+      const teams = data.teams || [];
+      if (!teams.length) return;
+
+      const tabsEl = el("teamTabs");
+      const bodyEl = el("rosterBody");
+
+      function selectTeam(idx) {
+        const team = teams[idx];
+        const meta = TEAM_META[idx] || { primary: "#38bdf8" };
+        [...tabsEl.children].forEach((b, i) => b.classList.toggle("active", i === idx));
+        bodyEl.innerHTML = (team.players || []).map(p => {
+          const s = p.stats || {};
+          return `<tr>
+            <td class="muted">${s.jersey ?? "-"}</td>
+            <td><b>${p.name}</b></td>
+            <td><span class="pos-pill ${p.is_goalie ? "g" : ""}">${p.is_goalie ? "G" : "SK"}</span></td>
+            <td>${s.speed ?? "-"}</td>
+            <td>${s.shot_power ?? "-"}</td>
+            <td>${s.checking ?? "-"}</td>
+            <td>${s.fighting ?? "-"}</td>
+          </tr>`;
+        }).join("");
+      }
+
+      tabsEl.innerHTML = teams.map((t, i) => {
+        const meta = TEAM_META[i] || { primary: "#38bdf8" };
+        return `<button class="team-tab" style="--tab-color:${meta.primary}" data-idx="${i}">${t.abbr}</button>`;
+      }).join("");
+      tabsEl.addEventListener("click", (e) => {
+        const btn = e.target.closest(".team-tab");
+        if (btn) selectTeam(Number(btn.dataset.idx));
+      });
+      selectTeam(0);
+    } catch (_) {}
+  }
+  loadRosters();
+
+  // ---------- WebSocket Connection to MHL State Server ----------
+  function connectWS() {
+    if (ws) { try { ws.close(); } catch (_) {} }
+    try {
+      ws = new WebSocket(cfg.ws);
+      ws.onmessage = (e) => {
+        const msg = JSON.parse(e.data);
+        if (msg.state) applyState(msg.state);
+        if (msg.standings) renderStandings(msg.standings);
+        if (msg.kind === "event" && msg.event) handleEvent(msg.event);
+      };
+      ws.onclose = () => {
+        liveBadge.className = "status-pill offline";
+        liveBadgeText.textContent = "OFFLINE";
+        setTimeout(connectWS, 3500);
+      };
+      ws.onerror = () => {};
+    } catch (_) {}
+  }
+
+  // ---------- Video Feed Connection (LL-HLS with native audio -> WebRTC fallback) ----------
+  async function connectVideo() {
+    if (pc) { try { pc.close(); } catch (_) {} pc = null; }
+    if (hls) { try { hls.destroy(); } catch (_) {} hls = null; }
+    video.classList.remove("active");
+    btnVideoSound.classList.add("hidden");
+
+    // 1. Try Low-Latency HLS first (carries both H.264 video + Genesis AAC audio & caches on Cloudflare CDN)
+    if (cfg.hls && window.Hls && Hls.isSupported()) {
+      try {
+        const probe = await fetch(cfg.hls, { method: "GET" });
+        if (probe.ok) {
+          hls = new Hls({ lowLatencyMode: true, liveSyncDurationCount: 2, liveMaxLatencyDurationCount: 5 });
+          hls.loadSource(cfg.hls);
+          hls.attachMedia(video);
+          hls.on(Hls.Events.MANIFEST_PARSED, () => {
+            video.play().catch(() => {});
+            video.classList.add("active");
+            btnVideoSound.classList.remove("hidden");
+            feedTag.textContent = "VIDEO: LL-HLS LIVE (AUDIO READY)";
+          });
+          return;
+        }
+      } catch (_) {}
+    } else if (cfg.hls && video.canPlayType("application/vnd.apple.mpegurl")) {
+      video.src = cfg.hls;
+      video.play().catch(() => {});
+      video.classList.add("active");
+      btnVideoSound.classList.remove("hidden");
+      feedTag.textContent = "VIDEO: HLS LIVE";
+      return;
+    }
+
+    // 2. Fallback to WebRTC (WHEP) for sub-second video
+    if (cfg.whep && window.RTCPeerConnection) {
+      try {
+        pc = new RTCPeerConnection();
+        pc.addTransceiver("video", { direction: "recvonly" });
+        pc.addTransceiver("audio", { direction: "recvonly" });
+        pc.ontrack = (ev) => {
+          video.srcObject = ev.streams[0];
+          video.classList.add("active");
+          btnVideoSound.classList.remove("hidden");
+          feedTag.textContent = "VIDEO: WEBRTC LIVE";
+        };
+        const offer = await pc.createOffer();
+        await pc.setLocalDescription(offer);
+        const resp = await fetch(cfg.whep, {
+          method: "POST",
+          headers: { "Content-Type": "application/sdp" },
+          body: offer.sdp,
+        });
+        if (resp.ok) {
+          const answerSdp = await resp.text();
+          await pc.setRemoteDescription({ type: "answer", sdp: answerSdp });
+          return;
+        }
+        pc.close();
+        pc = null;
+      } catch (_) {
+        if (pc) { pc.close(); pc = null; }
+      }
+    }
+
+    feedTag.textContent = "VIDEO: STANDBY (STATE HUD ACTIVE)";
+  }
+
+  // ---------- Controls ----------
+  btnHorn.addEventListener("click", () => {
+    hornEnabled = !hornEnabled;
+    btnHorn.textContent = hornEnabled ? "Horn: On" : "Horn: Off";
+    btnHorn.classList.toggle("active", hornEnabled);
+    if (hornEnabled && !audioCtx) {
+      audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    }
+  });
+
+  btnTestGoal.addEventListener("click", () => {
+    const side = Math.random() < 0.5 ? "away" : "home";
+    const team = currentState[side];
+    team.score = (team.score || 0) + 1;
+    applyState(currentState);
+    showGoal({ side, team, scorer: "TEST GOAL TRIGGER" });
+  });
+
+  btnConfig.addEventListener("click", () => configDrawer.classList.toggle("hidden"));
+  el("btnApplyCfg").addEventListener("click", () => {
+    cfg.ws = cfgWs.value.trim();
+    cfg.whep = cfgWhep.value.trim();
+    cfg.hls = cfgHls.value.trim();
+    localStorage.setItem("mhl_ws", cfg.ws);
+    localStorage.setItem("mhl_whep", cfg.whep);
+    localStorage.setItem("mhl_hls", cfg.hls);
+    connectWS();
+    connectVideo();
+    configDrawer.classList.add("hidden");
+  });
+
+  btnFull.addEventListener("click", () => {
+    const stage = el("broadcastStage");
+    if (!document.fullscreenElement) stage.requestFullscreen?.();
+    else document.exitFullscreen?.();
+  });
+
+  btnVideoSound.addEventListener("click", () => {
+    video.muted = !video.muted;
+    btnVideoSound.textContent = video.muted ? "🔇 Unmute Game Audio" : "🔊 Mute Game Audio";
+  });
+
+  // Boot
+  connectWS();
+  connectVideo();
+})();

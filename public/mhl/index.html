@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0b0e14" />
+  <title>Melty Hockey League — Live Broadcast | WeBeBrickit</title>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  <link rel="stylesheet" href="style.css?v=1" />
+</head>
+<body>
+  <div class="mhl-app">
+    <!-- Top Toolbar (matches WeBeBrickit /pinball/ style) -->
+    <header class="toolbar">
+      <div class="brand">
+        <a class="home-link" href="/">← WeBeBrickit</a>
+        <span class="brand-title">Melty Hockey League</span>
+        <span class="status-pill offline" id="liveBadge">
+          <span class="dot"></span>
+          <span id="liveBadgeText">OFFLINE</span>
+        </span>
+      </div>
+      <div class="controls">
+        <button id="btnHorn" title="Toggle synthesized goal horn sound">Horn: Off</button>
+        <button id="btnTestGoal" title="Fire a test goal event (local preview)">Test Goal</button>
+        <button id="btnConfig" title="Configure stream & WebSocket endpoints">Feed Settings</button>
+        <button id="btnFull" title="Fullscreen broadcast stage">Full</button>
+      </div>
+    </header>
+
+    <!-- Collapsible Feed Settings Drawer -->
+    <section class="config-drawer hidden" id="configDrawer">
+      <div class="config-row">
+        <label>State WebSocket
+          <input type="text" id="cfgWs" placeholder="ws://127.0.0.1:8765/ws" />
+        </label>
+        <label>WebRTC (WHEP) URL
+          <input type="text" id="cfgWhep" placeholder="http://127.0.0.1:8889/mhl/whep" />
+        </label>
+        <label>HLS Fallback URL
+          <input type="text" id="cfgHls" placeholder="http://127.0.0.1:8890/mhl/index.m3u8" />
+        </label>
+        <button class="primary" id="btnApplyCfg">Reconnect</button>
+      </div>
+    </section>
+
+    <!-- Broadcast Stage (4:3 Genesis aspect ratio + Reactive HUD Overlays) -->
+    <main class="broadcast-wrap">
+      <div class="stage" id="broadcastStage">
+        <!-- Animated Retro Ice-Rink Standby / Demo Backdrop -->
+        <canvas id="rinkCanvas" width="640" height="448"></canvas>
+
+        <!-- Live Video Stream (WebRTC / HLS) -->
+        <video id="streamVideo" autoplay playsinline muted></video>
+
+        <!-- Spark / Confetti FX Layer -->
+        <canvas id="fxCanvas" width="640" height="448"></canvas>
+
+        <!-- REACTIVE HUD: Broadcast Scorebug -->
+        <div class="scorebug" id="scorebug">
+          <div class="bug-brand">MHL</div>
+          <div class="bug-team" id="bugAway">
+            <span class="team-stripe" id="awayStripe"></span>
+            <span class="team-abbr" id="awayAbbr">MF</span>
+            <span class="team-score" id="awayScore">0</span>
+          </div>
+          <div class="bug-team" id="bugHome">
+            <span class="team-stripe" id="homeStripe"></span>
+            <span class="team-abbr" id="homeAbbr">DTF</span>
+            <span class="team-score" id="homeScore">0</span>
+          </div>
+          <div class="bug-clock">
+            <span class="bug-period" id="bugPeriod">1ST</span>
+            <span class="bug-time" id="bugTime">05:00</span>
+          </div>
+        </div>
+
+        <!-- REACTIVE HUD: Live Ticker Tag (top-right) -->
+        <div class="feed-tag" id="feedTag">VIDEO: STANDBY</div>
+
+        <!-- REACTIVE HUD: GOAL CELEBRATION BANNER + RED GOAL LIGHT -->
+        <div class="goal-overlay hidden" id="goalOverlay">
+          <div class="goal-lamp">
+            <div class="lamp-glow"></div>
+            <div class="lamp-bulb"></div>
+          </div>
+          <div class="goal-banner" id="goalBanner">
+            <div class="goal-kicker">MELTY HOCKEY LEAGUE</div>
+            <div class="goal-word">GOAL!!</div>
+            <div class="goal-team" id="goalTeamName">MONTREAL FONDUE</div>
+            <div class="goal-scorer" id="goalScorer"></div>
+          </div>
+        </div>
+
+        <!-- REACTIVE HUD: Period End / Final Score Slate -->
+        <div class="slate-overlay hidden" id="slateOverlay">
+          <div class="slate-card">
+            <div class="slate-kicker" id="slateKicker">END OF 1ST PERIOD</div>
+            <div class="slate-matchup">
+              <div class="slate-side">
+                <span class="slate-abbr" id="slateAwayAbbr">MF</span>
+                <span class="slate-score" id="slateAwayScore">0</span>
+              </div>
+              <span class="slate-vs">—</span>
+              <div class="slate-side">
+                <span class="slate-score" id="slateHomeScore">0</span>
+                <span class="slate-abbr" id="slateHomeAbbr">DTF</span>
+              </div>
+            </div>
+            <div class="slate-sub" id="slateSub">NEXT PERIOD STARTING SOON</div>
+          </div>
+        </div>
+
+        <!-- Video Sound Unmute Button (shown when live video is active) -->
+        <button class="video-unmute hidden" id="btnVideoSound">🔇 Unmute Game Audio</button>
+      </div>
+    </main>
+
+    <!-- League Hub: Standings + 8-Team MHL Roster Explorer -->
+    <section class="hub-grid">
+      <div class="card standings-card">
+        <div class="card-head">
+          <h2>League Standings</h2>
+          <span class="muted" id="seasonLabel">Season 1</span>
+        </div>
+        <table class="standings-table">
+          <thead>
+            <tr>
+              <th>Team</th>
+              <th>W</th>
+              <th>L</th>
+              <th>GF</th>
+              <th>GA</th>
+              <th>PTS</th>
+            </tr>
+          </thead>
+          <tbody id="standingsBody"></tbody>
+        </table>
+
+        <div class="recent-wrap">
+          <h3>Recent Finals</h3>
+          <div id="recentGames" class="recent-list">
+            <div class="muted small">Waiting for completed games…</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card roster-card">
+        <div class="card-head">
+          <h2>MHL Rosters</h2>
+          <span class="muted">8 Custom Teams · 160 Players</span>
+        </div>
+        <div class="team-tabs" id="teamTabs"></div>
+        <div class="roster-table-wrap">
+          <table class="roster-table">
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Player</th>
+                <th>POS</th>
+                <th title="Speed">SPD</th>
+                <th title="Shot Power">SHT</th>
+                <th title="Checking">CHK</th>
+                <th title="Fighting">FGT</th>
+              </tr>
+            </thead>
+            <tbody id="rosterBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- Optional HLS.js for LL-HLS fallback -->
+  <script src="https://cdn.jsdelivr.net/npm/hls.js@1.5.17/dist/hls.min.js"></script>
+  <script src="app.js?v=1"></script>
+</body>
+</html>

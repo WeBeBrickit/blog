@@ -6,6 +6,14 @@
   "defaultShell": "grape",
   "projects": [
     {
+      "title": "Melty Hockey League — Live Broadcast",
+      "href": "/mhl/",
+      "summary": "24/7 custom Sega Genesis hockey league streamed from a dedicated host with live RAM-synced broadcast graphics, goal horn overlays, standings, and all 8 custom team rosters.",
+      "tag": "Genesis ROM Hack · Live Broadcast",
+      "status": "in-progress",
+      "statusLabel": "Live Hub"
+    },
+    {
       "title": "Pokémon Pinball — Tall View",
       "href": "/pinball/",
       "summary": "Play Pokémon Pinball with both halves of the table stacked vertically at once — custom Game Boy Color ROM hack + WebAssembly emulator.",
