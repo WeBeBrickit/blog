@@ -21,10 +21,12 @@
   const savedWs = localStorage.getItem("mhl_ws");
   const savedHls = localStorage.getItem("mhl_hls");
   const savedWhep = localStorage.getItem("mhl_whep");
+  // Ignore stale temporary trycloudflare.com or localhost URLs saved in localStorage
+  const isUsableSaved = (u) => u && !u.includes("trycloudflare.com") && (isLocalHost || !u.includes("127.0.0.1"));
   const cfg = {
-    ws:   qs.get("ws")   || (savedWs && (isLocalHost || !savedWs.includes("127.0.0.1")) ? savedWs : "")   || DEFAULT_WS,
-    whep: qs.get("whep") || (savedWhep && (isLocalHost || !savedWhep.includes("127.0.0.1")) ? savedWhep : "") || "",
-    hls:  qs.get("hls")  || (savedHls && (isLocalHost || !savedHls.includes("127.0.0.1")) ? savedHls : "") || DEFAULT_HLS,
+    ws:   qs.get("ws")   || (isUsableSaved(savedWs) ? savedWs : "")     || DEFAULT_WS,
+    whep: qs.get("whep") || (isUsableSaved(savedWhep) ? savedWhep : "") || "",
+    hls:  qs.get("hls")  || (isUsableSaved(savedHls) ? savedHls : "")   || DEFAULT_HLS,
   };
 
   // DOM refs
