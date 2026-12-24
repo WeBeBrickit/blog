@@ -1,8 +1,6 @@
 {
-  "width": 320,
-  "height": 648,
-  "min_wx": -160,
-  "max_wx": 160,
-  "min_wy": -300,
-  "max_wy": 348
+  "width": 384,
+  "height": 680,
+  "origin_x": 192,
+  "origin_y": 360
 }

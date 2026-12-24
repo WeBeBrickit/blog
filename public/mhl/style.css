@@ -287,9 +287,9 @@ button.primary:hover { background: #2563eb; }
 }
 .broadcast-wrap.full-rink-mode .stage {
   width: auto;
-  height: min(84vh, 880px);
+  height: min(86vh, 900px);
   max-width: 100%;
-  aspect-ratio: 320 / 648;
+  aspect-ratio: 384 / 680;
 }
 .broadcast-wrap.full-rink-mode .radar-panel {
   display: none;

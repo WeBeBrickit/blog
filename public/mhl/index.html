@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#0b0e14" />
   <title>Melty Hockey League — Live Broadcast | WeBeBrickit</title>
   <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
-  <link rel="stylesheet" href="style.css?v=5" />
+  <link rel="stylesheet" href="style.css?v=6" />
 </head>
 <body>
   <div class="mhl-app">
@@ -57,8 +57,8 @@
         <!-- Live Video Stream (WebRTC / HLS) -->
         <video id="streamVideo" autoplay playsinline muted></video>
 
-        <!-- Full 16-Bit Pixel-Art Icescape Canvas (Authentic Genesis 320x648 Tall View!) -->
-        <canvas id="icescapeCanvas" width="320" height="648" class="hidden"></canvas>
+        <!-- Full 16-Bit Pixel-Art Icescape Canvas (ROM-native 384x680 Tall View!) -->
+        <canvas id="icescapeCanvas" width="384" height="680" class="hidden"></canvas>
 
         <!-- Spark / Confetti FX Layer -->
         <canvas id="fxCanvas" width="640" height="448"></canvas>
@@ -203,7 +203,7 @@
 
   <!-- Optional HLS.js for LL-HLS fallback -->
   <script src="https://cdn.jsdelivr.net/npm/hls.js@1.5.17/dist/hls.min.js"></script>
-  <script src="icescape.js?v=2"></script>
+  <script src="icescape.js?v=3"></script>
   <script src="app.js?v=12"></script>
 </body>
 </html>

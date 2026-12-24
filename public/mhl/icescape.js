@@ -5,14 +5,14 @@
  * home-team center-ice pixel logo, and late-90s FoxTrax puck!
  */
 window.MHLIcescape = (() => {
-  // Exact 1:1 native Sega Genesis pixel dimensions of rink_genesis.png!
-  const W = 320;
-  const H = 648;
-  const MIN_WX = -160;
-  const MAX_WY = 348;
+  // Exact 1:1 native Sega Genesis ROM tilemap dimensions (48x85 tiles = 384x680 px)
+  const W = 384;
+  const H = 680;
+  const ORIGIN_X = 192;
+  const ORIGIN_Y = 360;
 
   const rinkImg = new Image();
-  rinkImg.src = "rink_genesis.png?v=1";
+  rinkImg.src = "rink_genesis.png?v=2";
 
   const smoothPlayers = Array.from({ length: 12 }, (_, i) => ({
     x: W / 2, y: H / 2, tx: W / 2, ty: H / 2,
@@ -37,9 +37,9 @@ window.MHLIcescape = (() => {
     return img.complete && img.naturalWidth > 0 ? img : null;
   }
 
-  // Exact 1:1 pixel mapping matching rink_genesis.json (world_x=[-160..+160], world_y=[-300..+348])
+  // Exact 1:1 pixel mapping matching ROM tilemap (world (0,0) = center ice (192, 360))
   function worldToCanvas(wx, wy) {
-    return [wx - MIN_WX, MAX_WY - wy];
+    return [ORIGIN_X + wx, ORIGIN_Y - wy];
   }
 
   function updateTelemetry(radarMsg) {
@@ -159,10 +159,37 @@ window.MHLIcescape = (() => {
     const homeLogo = getTeamLogo(home.abbr);
     if (homeLogo) {
       ctx.save();
-      ctx.globalAlpha = 0.55;
-      ctx.drawImage(homeLogo, Math.round(cx0 - 18), Math.round(cy0 - 18), 36, 36);
+      ctx.globalAlpha = 0.85;
+      ctx.drawImage(homeLogo, Math.round(cx0 - 16), Math.round(cy0 - 16), 32, 32);
       ctx.restore();
     }
+
+    // Crisp 16-bit goal nets on both red goal lines (world Y = +256 and -256)
+    const drawNet = (gx, gy, up) => {
+      const x = Math.round(gx), y = Math.round(gy);
+      const halfW = 19, depth = 13;
+      const topY = up ? y - depth : y;
+      ctx.fillStyle = "rgba(241, 245, 249, 0.55)";
+      ctx.fillRect(x - halfW, topY, halfW * 2, depth);
+      ctx.fillStyle = "rgba(100, 116, 139, 0.5)";
+      for (let mx = x - halfW + 2; mx < x + halfW; mx += 3) ctx.fillRect(mx, topY, 1, depth);
+      for (let my = topY + 2; my < topY + depth; my += 3) ctx.fillRect(x - halfW, my, halfW * 2, 1);
+      ctx.strokeStyle = "#dc2626";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      if (up) {
+        ctx.moveTo(x - halfW, y); ctx.lineTo(x - halfW + 2, y - depth);
+        ctx.lineTo(x + halfW - 2, y - depth); ctx.lineTo(x + halfW, y);
+      } else {
+        ctx.moveTo(x - halfW, y); ctx.lineTo(x - halfW + 2, y + depth);
+        ctx.lineTo(x + halfW - 2, y + depth); ctx.lineTo(x + halfW, y);
+      }
+      ctx.stroke();
+    };
+    const [tgx, tgy] = worldToCanvas(0, 256);
+    const [bgx, bgy] = worldToCanvas(0, -256);
+    drawNet(tgx, tgy, true);
+    drawNet(bgx, bgy, false);
 
     // 2. Interpolate players & puck smoothly at 60fps
     for (const p of smoothPlayers) {
