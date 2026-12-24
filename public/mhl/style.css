@@ -144,7 +144,7 @@ button.primary:hover { background: #2563eb; }
 .config-drawer.hidden { display: none; }
 .config-row {
   display: grid;
-  grid-template-columns: repeat(3, 1fr) auto;
+  grid-template-columns: repeat(4, 1fr) auto;
   gap: 10px;
   align-items: end;
 }

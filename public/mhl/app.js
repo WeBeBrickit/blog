@@ -27,6 +27,7 @@
     ws:   qs.get("ws")   || (isUsableSaved(savedWs) ? savedWs : "")     || DEFAULT_WS,
     whep: qs.get("whep") || (isUsableSaved(savedWhep) ? savedWhep : "") || "",
     hls:  qs.get("hls")  || (isUsableSaved(savedHls) ? savedHls : "")   || DEFAULT_HLS,
+    sync: qs.get("sync") || localStorage.getItem("mhl_sync") || "auto",
   };
 
   // DOM refs
@@ -44,10 +45,12 @@
   const cfgWs = el("cfgWs");
   const cfgWhep = el("cfgWhep");
   const cfgHls = el("cfgHls");
+  const cfgSync = el("cfgSync");
 
   cfgWs.value = cfg.ws;
   cfgWhep.value = cfg.whep;
   cfgHls.value = cfg.hls;
+  if (cfgSync) cfgSync.value = cfg.sync;
 
   let hornEnabled = false;
   let audioCtx = null;
@@ -269,7 +272,57 @@
   const rCtx = rinkCanvas.getContext("2d");
   const puck = { x: 320, y: 224, vx: 3.1, vy: 2.1, trail: [] };
 
+  // ---------- Video-Locked WebSocket Delay Queue (prevents radar & goal spoilers!) ----------
+  const wsQueue = [];
+  let smoothedLatencyMs = 0;
+
+  function getSyncDelayMs() {
+    if (!video.classList.contains("active")) return 0;
+    const manual = parseFloat(cfg.sync);
+    if (!Number.isNaN(manual) && manual >= 0) return manual * 1000;
+    // Auto mode: read exact live-edge latency from hls.js (typically ~3.0-4.5s)
+    if (hls && typeof hls.latency === "number" && hls.latency > 0.2 && hls.latency < 20) {
+      const target = hls.latency * 1000;
+      smoothedLatencyMs = smoothedLatencyMs ? smoothedLatencyMs * 0.92 + target * 0.08 : target;
+      return smoothedLatencyMs;
+    }
+    // Safari native HLS fallback (~3.5s) vs WebRTC (~0.3s)
+    return pc ? 300 : 3500;
+  }
+
+  function processWsMsg(msg) {
+    if (msg.kind === "radar") {
+      radarData = msg;
+      if (msg.puck) {
+        radarPuckTrail.push(msg.puck);
+        if (radarPuckTrail.length > 16) radarPuckTrail.shift();
+      }
+      const st = el("radarStatus");
+      if (st) {
+        const dSec = (getSyncDelayMs() / 1000).toFixed(1);
+        st.textContent = getSyncDelayMs() > 100 ? `SYNCED -${dSec}s` : "20HZ LIVE";
+        st.classList.add("on");
+      }
+      return;
+    }
+    if (msg.state) applyState(msg.state);
+    if (msg.standings) renderStandings(msg.standings);
+    if (msg.kind === "event" && msg.event) handleEvent(msg.event);
+  }
+
+  function flushWsQueue() {
+    if (!wsQueue.length) return;
+    const now = performance.now();
+    const delayMs = getSyncDelayMs();
+    while (wsQueue.length && (now - wsQueue[0].t) >= delayMs) {
+      processWsMsg(wsQueue.shift().msg);
+    }
+    // Cap queue size so background tabs never pile up memory
+    if (wsQueue.length > 400) wsQueue.splice(0, wsQueue.length - 400);
+  }
+
   function renderRinkAndFx() {
+    flushWsQueue();
     // Ice surface
     const w = rinkCanvas.width, h = rinkCanvas.height;
     rCtx.fillStyle = "#0e1726";
@@ -543,19 +596,12 @@
       ws = new WebSocket(cfg.ws);
       ws.onmessage = (e) => {
         const msg = JSON.parse(e.data);
-        if (msg.kind === "radar") {
-          radarData = msg;
-          if (msg.puck) {
-            radarPuckTrail.push(msg.puck);
-            if (radarPuckTrail.length > 16) radarPuckTrail.shift();
-          }
-          const st = el("radarStatus");
-          if (st) { st.textContent = "20HZ LIVE"; st.classList.add("on"); }
+        // Apply initial hello immediately so scorebug/standings populate right away
+        if (msg.kind === "hello") {
+          processWsMsg(msg);
           return;
         }
-        if (msg.state) applyState(msg.state);
-        if (msg.standings) renderStandings(msg.standings);
-        if (msg.kind === "event" && msg.event) handleEvent(msg.event);
+        wsQueue.push({ t: performance.now(), msg });
       };
       ws.onclose = () => {
         liveBadge.className = "status-pill offline";
@@ -675,9 +721,12 @@
     cfg.ws = cfgWs.value.trim();
     cfg.whep = cfgWhep.value.trim();
     cfg.hls = cfgHls.value.trim();
+    cfg.sync = cfgSync ? (cfgSync.value.trim() || "auto") : "auto";
     localStorage.setItem("mhl_ws", cfg.ws);
     localStorage.setItem("mhl_whep", cfg.whep);
     localStorage.setItem("mhl_hls", cfg.hls);
+    localStorage.setItem("mhl_sync", cfg.sync);
+    wsQueue.length = 0;
     connectWS();
     connectVideo();
     configDrawer.classList.add("hidden");
