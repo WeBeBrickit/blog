@@ -297,6 +297,10 @@
     return pc ? 300 : 3500;
   }
 
+  let rosterData = null;
+  let selectedRosterIdx = 0;
+  let livePlayerStats = {};
+
   function processWsMsg(msg) {
     if (msg.kind === "radar") {
       radarData = msg;
@@ -315,6 +319,10 @@
     }
     if (msg.state) applyState(msg.state);
     if (msg.standings) renderStandings(msg.standings);
+    if (msg.player_stats) {
+      livePlayerStats = msg.player_stats;
+      renderSelectedRoster();
+    }
     if (msg.kind === "event" && msg.event) handleEvent(msg.event);
   }
 
@@ -472,28 +480,18 @@
   }
 
   function showGoal(evt) {
+    // Non-blocking goal celebration (keeps on-ice skater celebrations 100% unobstructed!)
     const team = evt.team || (evt.side === "away" ? currentState.away : currentState.home);
     const bugEl = evt.side === "away" ? el("bugAway") : el("bugHome");
     bugEl.classList.add("scored");
-    setTimeout(() => bugEl.classList.remove("scored"), 2800);
+    setTimeout(() => bugEl.classList.remove("scored"), 3200);
 
-    const banner = el("goalBanner");
-    banner.style.setProperty("--goal-primary", team.primary || "#c8102e");
-    banner.style.setProperty("--goal-secondary", team.secondary || "#f6c945");
-    el("goalLogo").src = `logos/${team.abbr || "MF"}.png`;
-    el("goalLogo").alt = team.abbr || "";
-    el("goalTeamName").textContent = (team.name || "GOAL").toUpperCase();
-    el("goalScorer").textContent = evt.scorer ? `SCORED BY ${evt.scorer}` : "";
-
-    const ov = el("goalOverlay");
-    ov.classList.remove("hidden");
     goalFlashActive = true;
     spawnGoalParticles(team.primary || "#ef4444", team.secondary || "#facc15");
     playGoalHorn();
 
     clearTimeout(goalTimer);
     goalTimer = setTimeout(() => {
-      ov.classList.add("hidden");
       goalFlashActive = false;
     }, 3400);
   }
@@ -562,45 +560,51 @@
     recent: [],
   });
 
-  // ---------- Roster Explorer (static fallback + live) ----------
+  // ---------- Roster Explorer (static fallback + live persistent season stats) ----------
+  function renderSelectedRoster() {
+    if (!rosterData || !rosterData.teams || !rosterData.teams.length) return;
+    const teams = rosterData.teams;
+    const team = teams[selectedRosterIdx] || teams[0];
+    const tabsEl = el("teamTabs");
+    const bodyEl = el("rosterBody");
+    const statsArr = livePlayerStats[team.abbr] || [];
+    [...tabsEl.children].forEach((b, i) => b.classList.toggle("active", i === selectedRosterIdx));
+    bodyEl.innerHTML = (team.players || []).map((p, idx) => {
+      const s = statsArr[idx] || p.season || { gp: 0, g: 0, a: 0, pts: 0, pim: 0 };
+      return `<tr>
+        <td class="muted">${p.jersey ?? "-"}</td>
+        <td><b>${p.name}</b></td>
+        <td><span class="pos-pill ${p.is_goalie ? "g" : ""}">${p.is_goalie ? "G" : "SK"}</span></td>
+        <td>${s.gp}</td>
+        <td>${s.g}</td>
+        <td>${s.a}</td>
+        <td class="pts-cell">${s.pts}</td>
+        <td>${s.pim}</td>
+      </tr>`;
+    }).join("");
+  }
+
   async function loadRosters() {
     try {
       const res = await fetch("roster.json");
       if (!res.ok) return;
-      const data = await res.json();
-      const teams = data.teams || [];
+      rosterData = await res.json();
+      const teams = rosterData.teams || [];
       if (!teams.length) return;
 
       const tabsEl = el("teamTabs");
-      const bodyEl = el("rosterBody");
-
-      function selectTeam(idx) {
-        const team = teams[idx];
-        [...tabsEl.children].forEach((b, i) => b.classList.toggle("active", i === idx));
-        bodyEl.innerHTML = (team.players || []).map(p => {
-          const s = p.season || { gp: 0, g: 0, a: 0, pts: 0, pim: 0 };
-          return `<tr>
-            <td class="muted">${p.jersey ?? "-"}</td>
-            <td><b>${p.name}</b></td>
-            <td><span class="pos-pill ${p.is_goalie ? "g" : ""}">${p.is_goalie ? "G" : "SK"}</span></td>
-            <td>${s.gp}</td>
-            <td>${s.g}</td>
-            <td>${s.a}</td>
-            <td class="pts-cell">${s.pts}</td>
-            <td>${s.pim}</td>
-          </tr>`;
-        }).join("");
-      }
-
       tabsEl.innerHTML = teams.map((t, i) => {
         const meta = TEAM_META[i] || { primary: "#38bdf8" };
         return `<button class="team-tab" style="--tab-color:${meta.primary}" data-idx="${i}"><img class="pixel-logo tab-logo" src="logos/${t.abbr}.png" alt="" />${t.abbr}</button>`;
       }).join("");
       tabsEl.addEventListener("click", (e) => {
         const btn = e.target.closest(".team-tab");
-        if (btn) selectTeam(Number(btn.dataset.idx));
+        if (btn) {
+          selectedRosterIdx = Number(btn.dataset.idx);
+          renderSelectedRoster();
+        }
       });
-      selectTeam(0);
+      renderSelectedRoster();
     } catch (_) {}
   }
   loadRosters();
