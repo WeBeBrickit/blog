@@ -12,8 +12,8 @@
   const TEAM_BY_ABBR = Object.fromEntries(TEAM_META.map(t => [t.abbr, t]));
 
   // Default live endpoints (Cloudflare Quick Tunnels for current test session)
-  const DEFAULT_WS  = "wss://var-trainers-newest-brunette.trycloudflare.com/ws";
-  const DEFAULT_HLS = "https://fold-charger-argued-tsunami.trycloudflare.com/mhl/index.m3u8";
+  const DEFAULT_WS  = "wss://judge-somewhat-pickup-hockey.trycloudflare.com/ws";
+  const DEFAULT_HLS = "https://settle-rolled-enter-persian.trycloudflare.com/mhl/index.m3u8";
 
   // Config (query params override saved settings override live defaults)
   const qs = new URLSearchParams(location.search);
@@ -235,7 +235,7 @@
     const upEl = el("upNextBar");
     if (upEl && state.up_next && state.up_next.away && state.up_next.home) {
       const u = state.up_next;
-      upEl.innerHTML = `<span><span class="muted">UP NEXT:</span> <img class="pixel-logo tab-logo" src="logos/${u.away.abbr}.png" alt="" />${u.away.abbr} @ <img class="pixel-logo tab-logo" src="logos/${u.home.abbr}.png" alt="" />${u.home.abbr}</span><span class="muted">S${u.season} · G${u.game_num}/${u.total_games}</span>`;
+      upEl.innerHTML = `<span><span class="muted">UP NEXT:</span> <img class="pixel-logo tab-logo" src="logos/${u.away.abbr}.png" alt="" />${u.away.abbr} @ <img class="pixel-logo tab-logo" src="logos/${u.home.abbr}.png" alt="" />${u.home.abbr}</span><span class="muted">S${u.season} Â· G${u.game_num}/${u.total_games}</span>`;
       upEl.classList.remove("hidden");
     }
 
@@ -295,7 +295,7 @@
     if (evt.type === "goal") {
       showGoal(evt);
     } else if (evt.type === "period_end") {
-      showSlate(`END OF ${periodLabel(evt.finished_period)} PERIOD`, "INTERMISSION · NEXT PERIOD SOON", 4000);
+      showSlate(`END OF ${periodLabel(evt.finished_period)} PERIOD`, "INTERMISSION Â· NEXT PERIOD SOON", 4000);
     } else if (evt.type === "game_end") {
       const a = currentState.away, h = currentState.home;
       const winner = h.score >= a.score ? h.name : a.name;
@@ -324,11 +324,11 @@
     el("recentGames").innerHTML = recent.length
       ? recent.slice(0, 6).map(g =>
           `<div class="recent-item">
-            <span>${g.away} <b>${g.away_score}</b> — <b>${g.home_score}</b> ${g.home}</span>
+            <span>${g.away} <b>${g.away_score}</b> â€” <b>${g.home_score}</b> ${g.home}</span>
             <span class="muted">FINAL (${g.winner})</span>
           </div>`
         ).join("")
-      : `<div class="muted small">Waiting for completed games…</div>`;
+      : `<div class="muted small">Waiting for completed gamesâ€¦</div>`;
   }
 
   // Default empty standings before WS connects
@@ -430,7 +430,7 @@
           });
           hls.on(Hls.Events.ERROR, (_, data) => {
             if (data && data.fatal) {
-              feedTag.textContent = "VIDEO: RECONNECTING…";
+              feedTag.textContent = "VIDEO: RECONNECTINGâ€¦";
               scheduleVideoRetry(3500);
             }
           });
@@ -460,7 +460,7 @@
         };
         pc.onconnectionstatechange = () => {
           if (pc && (pc.connectionState === "failed" || pc.connectionState === "disconnected")) {
-            feedTag.textContent = "VIDEO: RECONNECTING…";
+            feedTag.textContent = "VIDEO: RECONNECTINGâ€¦";
             scheduleVideoRetry(3500);
           }
         };
@@ -483,7 +483,7 @@
       }
     }
 
-    feedTag.textContent = "VIDEO: STANDBY (RETRYING…)";
+    feedTag.textContent = "VIDEO: STANDBY (RETRYINGâ€¦)";
     scheduleVideoRetry(5000);
   }
 
@@ -526,7 +526,7 @@
 
   btnVideoSound.addEventListener("click", () => {
     video.muted = !video.muted;
-    btnVideoSound.textContent = video.muted ? "🔇 Unmute Game Audio" : "🔊 Mute Game Audio";
+    btnVideoSound.textContent = video.muted ? "ðŸ”‡ Unmute Game Audio" : "ðŸ”Š Mute Game Audio";
   });
 
   // Boot
