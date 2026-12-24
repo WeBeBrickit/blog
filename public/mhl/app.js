@@ -36,6 +36,9 @@
   const liveBadgeText = el("liveBadgeText");
   const feedTag = el("feedTag");
   const video = el("streamVideo");
+  const icescapeCanvas = el("icescapeCanvas");
+  const broadcastWrap = document.querySelector(".broadcast-wrap");
+  const btnViewMode = el("btnViewMode");
   const btnHorn = el("btnHorn");
   const btnTestGoal = el("btnTestGoal");
   const btnConfig = el("btnConfig");
@@ -53,6 +56,8 @@
   if (cfgSync) cfgSync.value = cfg.sync;
 
   let hornEnabled = false;
+  let fullRinkMode = false;
+  let goalFlashActive = false;
   let audioCtx = null;
   let ws = null;
   let pc = null;
@@ -277,6 +282,8 @@
   let smoothedLatencyMs = 0;
 
   function getSyncDelayMs() {
+    // In Full Rink mode, render in real-time (0ms lag!) unless audio is unmuted from the video stream
+    if (fullRinkMode && video.muted) return 0;
     if (!video.classList.contains("active")) return 0;
     const manual = parseFloat(cfg.sync);
     if (!Number.isNaN(manual) && manual >= 0) return manual * 1000;
@@ -293,6 +300,7 @@
   function processWsMsg(msg) {
     if (msg.kind === "radar") {
       radarData = msg;
+      if (window.MHLIcescape) window.MHLIcescape.updateTelemetry(msg);
       if (msg.puck) {
         radarPuckTrail.push(msg.puck);
         if (radarPuckTrail.length > 16) radarPuckTrail.shift();
@@ -400,7 +408,11 @@
       fxCtx.globalAlpha = 1;
     }
 
-    renderRadar();
+    if (fullRinkMode && window.MHLIcescape && icescapeCanvas) {
+      window.MHLIcescape.render(icescapeCanvas, currentState, goalFlashActive);
+    } else {
+      renderRadar();
+    }
     requestAnimationFrame(renderRinkAndFx);
   }
   requestAnimationFrame(renderRinkAndFx);
@@ -475,11 +487,15 @@
 
     const ov = el("goalOverlay");
     ov.classList.remove("hidden");
+    goalFlashActive = true;
     spawnGoalParticles(team.primary || "#ef4444", team.secondary || "#facc15");
     playGoalHorn();
 
     clearTimeout(goalTimer);
-    goalTimer = setTimeout(() => ov.classList.add("hidden"), 3400);
+    goalTimer = setTimeout(() => {
+      ov.classList.add("hidden");
+      goalFlashActive = false;
+    }, 3400);
   }
 
   function showSlate(kicker, sub, ms = 4200) {
@@ -699,6 +715,17 @@
   }
 
   // ---------- Controls ----------
+  if (btnViewMode) {
+    btnViewMode.addEventListener("click", () => {
+      fullRinkMode = !fullRinkMode;
+      btnViewMode.textContent = fullRinkMode ? "View: Full Rink" : "View: TV Cam";
+      if (icescapeCanvas) icescapeCanvas.classList.toggle("hidden", !fullRinkMode);
+      if (broadcastWrap) broadcastWrap.classList.toggle("full-rink-mode", fullRinkMode);
+      feedTag.textContent = fullRinkMode ? "FULL ICESCAPE · 60FPS PIXEL VIEW" : (video.classList.contains("active") ? "VIDEO: LL-HLS LIVE (AUDIO READY)" : "VIDEO: STANDBY");
+      wsQueue.length = 0;
+    });
+  }
+
   btnHorn.addEventListener("click", () => {
     hornEnabled = !hornEnabled;
     btnHorn.textContent = hornEnabled ? "Horn: On" : "Horn: Off";

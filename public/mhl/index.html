@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#0b0e14" />
   <title>Melty Hockey League — Live Broadcast | WeBeBrickit</title>
   <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
-  <link rel="stylesheet" href="style.css?v=3" />
+  <link rel="stylesheet" href="style.css?v=4" />
 </head>
 <body>
   <div class="mhl-app">
@@ -21,6 +21,7 @@
         </span>
       </div>
       <div class="controls">
+        <button id="btnViewMode" class="active" title="Switch between Live TV Cam and Full 16-Bit Icescape">View: TV Cam</button>
         <button id="btnHorn" title="Toggle synthesized goal horn sound">Horn: Off</button>
         <button id="btnTestGoal" title="Fire a test goal event (local preview)">Test Goal</button>
         <button id="btnConfig" title="Configure stream & WebSocket endpoints">Feed Settings</button>
@@ -55,6 +56,9 @@
 
         <!-- Live Video Stream (WebRTC / HLS) -->
         <video id="streamVideo" autoplay playsinline muted></video>
+
+        <!-- Full 16-Bit Pixel-Art Icescape Canvas (shown in Full Rink mode!) -->
+        <canvas id="icescapeCanvas" width="480" height="260" class="hidden"></canvas>
 
         <!-- Spark / Confetti FX Layer -->
         <canvas id="fxCanvas" width="640" height="448"></canvas>
@@ -199,6 +203,7 @@
 
   <!-- Optional HLS.js for LL-HLS fallback -->
   <script src="https://cdn.jsdelivr.net/npm/hls.js@1.5.17/dist/hls.min.js"></script>
-  <script src="app.js?v=10"></script>
+  <script src="icescape.js?v=1"></script>
+  <script src="app.js?v=11"></script>
 </body>
 </html>

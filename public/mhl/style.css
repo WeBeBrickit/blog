@@ -254,7 +254,7 @@ button.primary:hover { background: #2563eb; }
   #radarCanvas { max-height: 360px; }
 }
 
-#rinkCanvas, #streamVideo, #fxCanvas {
+#rinkCanvas, #streamVideo, #icescapeCanvas, #fxCanvas {
   position: absolute;
   inset: 0;
   width: 100%;
@@ -270,7 +270,26 @@ button.primary:hover { background: #2563eb; }
   transition: opacity 0.25s ease;
 }
 #streamVideo.active { opacity: 1; }
+#icescapeCanvas {
+  z-index: 3;
+  object-fit: contain;
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+  background: #0a0f18;
+}
+#icescapeCanvas.hidden { display: none; }
 #fxCanvas { z-index: 5; pointer-events: none; }
+
+/* Full-Rink widescreen layout mode */
+.broadcast-wrap.full-rink-mode {
+  grid-template-columns: 1fr;
+}
+.broadcast-wrap.full-rink-mode .stage {
+  aspect-ratio: 480 / 260;
+}
+.broadcast-wrap.full-rink-mode .radar-panel {
+  display: none;
+}
 
 /* REACTIVE HUD: Broadcast Scorebug */
 .scorebug {
