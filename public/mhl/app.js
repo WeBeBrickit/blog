@@ -54,10 +54,11 @@
   let hls = null;
   let goalTimer = null;
   let slateTimer = null;
+  let videoRetryTimer = null;
   let currentState = {
     away: { ...TEAM_META[0], score: 0 },
     home: { ...TEAM_META[5], score: 0 },
-    period: 1,
+    period: 0,
     clock_str: "05:00",
     status: "OFFLINE",
   };
@@ -201,10 +202,12 @@
   requestAnimationFrame(renderRinkAndFx);
 
   // ---------- Reactive HUD Updates ----------
+  // NHLPA '93 period numbering: 0=1ST, 1=2ND, 2=3RD, 3=OT, 4=FINAL
   function periodLabel(p) {
-    if (p === 1) return "1ST";
-    if (p === 2) return "2ND";
-    if (p === 3) return "3RD";
+    if (p === 0) return "1ST";
+    if (p === 1) return "2ND";
+    if (p === 2) return "3RD";
+    if (p === 3) return "OT";
     if (p >= 4) return "FINAL";
     return "PRE";
   }
@@ -227,6 +230,14 @@
     el("homeScore").textContent = home.score ?? 0;
     el("bugPeriod").textContent = periodLabel(state.period);
     el("bugTime").textContent = state.clock_str || "00:00";
+
+    // Up Next schedule pill
+    const upEl = el("upNextBar");
+    if (upEl && state.up_next && state.up_next.away && state.up_next.home) {
+      const u = state.up_next;
+      upEl.innerHTML = `<span><span class="muted">UP NEXT:</span> <img class="pixel-logo tab-logo" src="logos/${u.away.abbr}.png" alt="" />${u.away.abbr} @ <img class="pixel-logo tab-logo" src="logos/${u.home.abbr}.png" alt="" />${u.home.abbr}</span><span class="muted">S${u.season} · G${u.game_num}/${u.total_games}</span>`;
+      upEl.classList.remove("hidden");
+    }
 
     if (state.status === "LIVE") {
       liveBadge.className = "status-pill live";
@@ -390,8 +401,14 @@
     } catch (_) {}
   }
 
-  // ---------- Video Feed Connection (LL-HLS with native audio -> WebRTC fallback) ----------
+  // ---------- Video Feed Connection (LL-HLS with native audio -> WebRTC fallback + auto-retry) ----------
+  function scheduleVideoRetry(delayMs = 4500) {
+    clearTimeout(videoRetryTimer);
+    videoRetryTimer = setTimeout(connectVideo, delayMs);
+  }
+
   async function connectVideo() {
+    clearTimeout(videoRetryTimer);
     if (pc) { try { pc.close(); } catch (_) {} pc = null; }
     if (hls) { try { hls.destroy(); } catch (_) {} hls = null; }
     video.classList.remove("active");
@@ -410,6 +427,12 @@
             video.classList.add("active");
             btnVideoSound.classList.remove("hidden");
             feedTag.textContent = "VIDEO: LL-HLS LIVE (AUDIO READY)";
+          });
+          hls.on(Hls.Events.ERROR, (_, data) => {
+            if (data && data.fatal) {
+              feedTag.textContent = "VIDEO: RECONNECTING…";
+              scheduleVideoRetry(3500);
+            }
           });
           return;
         }
@@ -435,6 +458,12 @@
           btnVideoSound.classList.remove("hidden");
           feedTag.textContent = "VIDEO: WEBRTC LIVE";
         };
+        pc.onconnectionstatechange = () => {
+          if (pc && (pc.connectionState === "failed" || pc.connectionState === "disconnected")) {
+            feedTag.textContent = "VIDEO: RECONNECTING…";
+            scheduleVideoRetry(3500);
+          }
+        };
         const offer = await pc.createOffer();
         await pc.setLocalDescription(offer);
         const resp = await fetch(cfg.whep, {
@@ -454,7 +483,8 @@
       }
     }
 
-    feedTag.textContent = "VIDEO: STANDBY (STATE HUD ACTIVE)";
+    feedTag.textContent = "VIDEO: STANDBY (RETRYING…)";
+    scheduleVideoRetry(5000);
   }
 
   // ---------- Controls ----------
