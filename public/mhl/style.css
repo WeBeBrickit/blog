@@ -280,12 +280,16 @@ button.primary:hover { background: #2563eb; }
 #icescapeCanvas.hidden { display: none; }
 #fxCanvas { z-index: 5; pointer-events: none; }
 
-/* Full-Rink widescreen layout mode */
+/* Authentic Genesis Tall-View Full-Rink mode (Pokémon Pinball Tall View energy!) */
 .broadcast-wrap.full-rink-mode {
   grid-template-columns: 1fr;
+  justify-items: center;
 }
 .broadcast-wrap.full-rink-mode .stage {
-  aspect-ratio: 480 / 260;
+  width: auto;
+  height: min(84vh, 880px);
+  max-width: 100%;
+  aspect-ratio: 320 / 648;
 }
 .broadcast-wrap.full-rink-mode .radar-panel {
   display: none;
