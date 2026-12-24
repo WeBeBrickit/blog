@@ -114,6 +114,154 @@
     }
   }
 
+  // ---------- Live Full-Rink Tactical Radar (all 12 players + puck + TV camera) ----------
+  const radarCanvas = el("radarCanvas");
+  const radCtx = radarCanvas ? radarCanvas.getContext("2d") : null;
+  let radarData = null;
+  const radarPuckTrail = [];
+
+  function worldToRadar(wx, wy, w, h) {
+    // NHLPA '93 rink world bounds: X in [-132..+132], Y in [-292..+292]
+    const padX = 14, padY = 14;
+    const rx = padX + ((wx + 132) / 264) * (w - padX * 2);
+    // Invert Y so +Y (Away net) is top and -Y (Home net) is bottom, matching on-ice vertical view!
+    const ry = padY + ((292 - wy) / 584) * (h - padY * 2);
+    return [rx, ry];
+  }
+
+  function renderRadar() {
+    if (!radCtx) return;
+    const w = radarCanvas.width, h = radarCanvas.height;
+    const padX = 12, padY = 12, r = 34;
+
+    radCtx.clearRect(0, 0, w, h);
+
+    // Rink rounded boards + crisp ice surface
+    radCtx.save();
+    radCtx.beginPath();
+    radCtx.roundRect(padX, padY, w - padX * 2, h - padY * 2, r);
+    const iceGrad = radCtx.createLinearGradient(0, padY, 0, h - padY);
+    iceGrad.addColorStop(0, "#122136");
+    iceGrad.addColorStop(0.5, "#162942");
+    iceGrad.addColorStop(1, "#122136");
+    radCtx.fillStyle = iceGrad;
+    radCtx.fill();
+    radCtx.clip();
+
+    // Goal lines (Y = +-250)
+    const [, topGoalY] = worldToRadar(0, 250, w, h);
+    const [, botGoalY] = worldToRadar(0, -250, w, h);
+    radCtx.strokeStyle = "rgba(239, 68, 68, 0.55)";
+    radCtx.lineWidth = 2;
+    [topGoalY, botGoalY].forEach(gy => {
+      radCtx.beginPath(); radCtx.moveTo(padX, gy); radCtx.lineTo(w - padX, gy); radCtx.stroke();
+    });
+
+    // Blue lines (Y = +-85)
+    const [, topBlueY] = worldToRadar(0, 85, w, h);
+    const [, botBlueY] = worldToRadar(0, -85, w, h);
+    radCtx.strokeStyle = "rgba(59, 130, 246, 0.7)";
+    radCtx.lineWidth = 3;
+    [topBlueY, botBlueY].forEach(by => {
+      radCtx.beginPath(); radCtx.moveTo(padX, by); radCtx.lineTo(w - padX, by); radCtx.stroke();
+    });
+
+    // Center red line & center faceoff circle
+    const [cx0, cy0] = worldToRadar(0, 0, w, h);
+    radCtx.strokeStyle = "rgba(239, 68, 68, 0.65)";
+    radCtx.lineWidth = 3;
+    radCtx.beginPath(); radCtx.moveTo(padX, cy0); radCtx.lineTo(w - padX, cy0); radCtx.stroke();
+
+    radCtx.strokeStyle = "rgba(56, 189, 248, 0.45)";
+    radCtx.lineWidth = 2;
+    radCtx.beginPath(); radCtx.arc(cx0, cy0, 26, 0, Math.PI * 2); radCtx.stroke();
+
+    // 4 end-zone faceoff circles
+    radCtx.strokeStyle = "rgba(239, 68, 68, 0.38)";
+    radCtx.lineWidth = 1.5;
+    for (const fy of [190, -190]) {
+      for (const fx of [-64, 64]) {
+        const [rx, ry] = worldToRadar(fx, fy, w, h);
+        radCtx.beginPath(); radCtx.arc(rx, ry, 18, 0, Math.PI * 2); radCtx.stroke();
+      }
+    }
+
+    // Goal creases
+    radCtx.fillStyle = "rgba(56, 189, 248, 0.25)";
+    radCtx.strokeStyle = "rgba(239, 68, 68, 0.7)";
+    radCtx.beginPath(); radCtx.arc(cx0, topGoalY, 14, 0, Math.PI); radCtx.fill(); radCtx.stroke();
+    radCtx.beginPath(); radCtx.arc(cx0, botGoalY, 14, Math.PI, Math.PI * 2); radCtx.fill(); radCtx.stroke();
+
+    // Live telemetry overlay (TV camera box + 12 players + puck trail)
+    if (radarData) {
+      const awayCol = (currentState.away && currentState.away.primary) || "#38bdf8";
+      const homeCol = (currentState.home && currentState.home.primary) || "#ef4444";
+
+      // Subtle TV camera viewport box
+      if (radarData.cam) {
+        const [camX, camY] = worldToRadar(radarData.cam[0], radarData.cam[1], w, h);
+        const boxW = (w - padX * 2) * 0.92;
+        const boxH = (h - padY * 2) * 0.36;
+        radCtx.save();
+        radCtx.strokeStyle = "rgba(125, 211, 252, 0.35)";
+        radCtx.lineWidth = 1.5;
+        radCtx.setLineDash([4, 4]);
+        radCtx.strokeRect(camX - boxW / 2, camY - boxH / 2, boxW, boxH);
+        radCtx.restore();
+      }
+
+      // Puck motion trail
+      if (radarPuckTrail.length > 1) {
+        for (let i = 0; i < radarPuckTrail.length; i++) {
+          const [tx, ty] = worldToRadar(radarPuckTrail[i][0], radarPuckTrail[i][1], w, h);
+          const alpha = (i / radarPuckTrail.length) * 0.55;
+          radCtx.fillStyle = `rgba(56, 189, 248, ${alpha})`;
+          radCtx.beginPath(); radCtx.arc(tx, ty, 2.5, 0, Math.PI * 2); radCtx.fill();
+        }
+      }
+
+      // 12 Players (side: 0=Home, 1=Away)
+      for (const [px, py, side, isG] of radarData.p || []) {
+        const [rx, ry] = worldToRadar(px, py, w, h);
+        const fill = side === 0 ? homeCol : awayCol;
+        radCtx.fillStyle = fill;
+        radCtx.strokeStyle = isG ? "#facc15" : "#ffffff";
+        radCtx.lineWidth = isG ? 2.2 : 1.5;
+        radCtx.beginPath();
+        radCtx.arc(rx, ry, isG ? 7.5 : 6.2, 0, Math.PI * 2);
+        radCtx.fill();
+        radCtx.stroke();
+        if (isG) {
+          radCtx.fillStyle = "#fff";
+          radCtx.font = "900 8px sans-serif";
+          radCtx.textAlign = "center";
+          radCtx.textBaseline = "middle";
+          radCtx.fillText("G", rx, ry + 0.5);
+        }
+      }
+
+      // Glowing Puck
+      if (radarData.puck) {
+        const [rx, ry] = worldToRadar(radarData.puck[0], radarData.puck[1], w, h);
+        radCtx.fillStyle = "#ffffff";
+        radCtx.strokeStyle = "#38bdf8";
+        radCtx.lineWidth = 2;
+        radCtx.beginPath();
+        radCtx.arc(rx, ry, 4.2, 0, Math.PI * 2);
+        radCtx.fill();
+        radCtx.stroke();
+      }
+    }
+    radCtx.restore();
+
+    // Rink outer board outline
+    radCtx.strokeStyle = "rgba(148, 163, 184, 0.55)";
+    radCtx.lineWidth = 2.5;
+    radCtx.beginPath();
+    radCtx.roundRect(padX, padY, w - padX * 2, h - padY * 2, r);
+    radCtx.stroke();
+  }
+
   // ---------- Animated Retro Ice-Rink Standby Backdrop ----------
   const rinkCanvas = el("rinkCanvas");
   const rCtx = rinkCanvas.getContext("2d");
@@ -197,6 +345,7 @@
       fxCtx.globalAlpha = 1;
     }
 
+    renderRadar();
     requestAnimationFrame(renderRinkAndFx);
   }
   requestAnimationFrame(renderRinkAndFx);
@@ -220,6 +369,10 @@
 
     el("awayStripe").style.background = away.primary || "#c8102e";
     el("homeStripe").style.background = home.primary || "#e63946";
+    if (el("legAwayDot")) el("legAwayDot").style.background = away.primary || "#c8102e";
+    if (el("legHomeDot")) el("legHomeDot").style.background = home.primary || "#e63946";
+    if (el("legAwayTxt")) el("legAwayTxt").textContent = away.abbr || "AWY";
+    if (el("legHomeTxt")) el("legHomeTxt").textContent = home.abbr || "HME";
     el("awayLogo").src = `logos/${away.abbr || "MF"}.png`;
     el("awayLogo").alt = away.abbr || "AWY";
     el("homeLogo").src = `logos/${home.abbr || "DTF"}.png`;
@@ -388,6 +541,16 @@
       ws = new WebSocket(cfg.ws);
       ws.onmessage = (e) => {
         const msg = JSON.parse(e.data);
+        if (msg.kind === "radar") {
+          radarData = msg;
+          if (msg.puck) {
+            radarPuckTrail.push(msg.puck);
+            if (radarPuckTrail.length > 16) radarPuckTrail.shift();
+          }
+          const st = el("radarStatus");
+          if (st) { st.textContent = "20HZ LIVE"; st.classList.add("on"); }
+          return;
+        }
         if (msg.state) applyState(msg.state);
         if (msg.standings) renderStandings(msg.standings);
         if (msg.kind === "event" && msg.event) handleEvent(msg.event);

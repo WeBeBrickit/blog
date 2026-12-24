@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#0b0e14" />
   <title>Melty Hockey League â€” Live Broadcast | WeBeBrickit</title>
   <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
-  <link rel="stylesheet" href="style.css?v=2" />
+  <link rel="stylesheet" href="style.css?v=3" />
 </head>
 <body>
   <div class="mhl-app">
@@ -105,7 +105,7 @@
                 <span class="slate-abbr" id="slateAwayAbbr">MF</span>
                 <span class="slate-score" id="slateAwayScore">0</span>
               </div>
-              <span class="slate-vs">â€”</span>
+              <span class="slate-vs">—</span>
               <div class="slate-side">
                 <span class="slate-score" id="slateHomeScore">0</span>
                 <span class="slate-abbr" id="slateHomeAbbr">DTF</span>
@@ -117,8 +117,24 @@
         </div>
 
         <!-- Video Sound Unmute Button (shown when live video is active) -->
-        <button class="video-unmute hidden" id="btnVideoSound">ðŸ”‡ Unmute Game Audio</button>
+        <button class="video-unmute hidden" id="btnVideoSound">🔇 Unmute Game Audio</button>
       </div>
+
+      <!-- LIVE FULL-RINK TACTICAL RADAR (all 12 players + puck + TV camera box from 68K WRAM) -->
+      <aside class="radar-panel" id="radarPanel">
+        <div class="radar-head">
+          <span class="radar-title">FULL RINK RADAR</span>
+          <span class="radar-live-tag" id="radarStatus">WAIT</span>
+        </div>
+        <div class="radar-canvas-wrap">
+          <canvas id="radarCanvas" width="240" height="520"></canvas>
+        </div>
+        <div class="radar-legend">
+          <span class="leg-item"><span class="leg-dot" id="legAwayDot"></span><span id="legAwayTxt">AWY</span></span>
+          <span class="leg-item"><span class="leg-dot" id="legHomeDot"></span><span id="legHomeTxt">HME</span></span>
+          <span class="leg-item"><span class="leg-puck"></span>PUCK</span>
+        </div>
+      </aside>
     </main>
 
     <!-- League Hub: Standings + 8-Team MHL Roster Explorer -->
@@ -180,6 +196,6 @@
 
   <!-- Optional HLS.js for LL-HLS fallback -->
   <script src="https://cdn.jsdelivr.net/npm/hls.js@1.5.17/dist/hls.min.js"></script>
-  <script src="app.js?v=7"></script>
+  <script src="app.js?v=8"></script>
 </body>
 </html>
