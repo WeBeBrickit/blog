@@ -128,6 +128,7 @@
   const radarCanvas = el("radarCanvas");
   const radCtx = radarCanvas ? radarCanvas.getContext("2d") : null;
   let radarData = null;
+  const radarSmoothPuck = { x: 0, y: 0, tx: 0, ty: 0, init: false };
   const radarPuckTrail = [];
 
   function worldToRadar(wx, wy, w, h) {
@@ -220,13 +221,39 @@
         radCtx.restore();
       }
 
-      // Puck motion trail
+      // Smoothly interpolate radar puck at 60fps & draw continuous FoxTrax laser trail!
+      if (radarData.puck) {
+        const [tx, ty] = worldToRadar(radarData.puck[0], radarData.puck[1], w, h);
+        if (!radarSmoothPuck.init) {
+          radarSmoothPuck.x = radarSmoothPuck.tx = tx;
+          radarSmoothPuck.y = radarSmoothPuck.ty = ty;
+          radarSmoothPuck.init = true;
+        } else {
+          radarSmoothPuck.tx = tx;
+          radarSmoothPuck.ty = ty;
+          radarSmoothPuck.x += (radarSmoothPuck.tx - radarSmoothPuck.x) * 0.52;
+          radarSmoothPuck.y += (radarSmoothPuck.ty - radarSmoothPuck.y) * 0.52;
+        }
+        radarPuckTrail.push([radarSmoothPuck.x, radarSmoothPuck.y]);
+        if (radarPuckTrail.length > 22) radarPuckTrail.shift();
+      }
+
+      // Continuous glowing puck trail polyline (eliminates dot-teleporting on fast passes/shots!)
       if (radarPuckTrail.length > 1) {
-        for (let i = 0; i < radarPuckTrail.length; i++) {
-          const [tx, ty] = worldToRadar(radarPuckTrail[i][0], radarPuckTrail[i][1], w, h);
-          const alpha = (i / radarPuckTrail.length) * 0.55;
-          radCtx.fillStyle = `rgba(56, 189, 248, ${alpha})`;
-          radCtx.beginPath(); radCtx.arc(tx, ty, 2.5, 0, Math.PI * 2); radCtx.fill();
+        for (let i = 1; i < radarPuckTrail.length; i++) {
+          const frac = i / radarPuckTrail.length;
+          const [x0, y0] = radarPuckTrail[i - 1];
+          const [x1, y1] = radarPuckTrail[i];
+          const segDist = Math.hypot(x1 - x0, y1 - y0);
+          radCtx.strokeStyle = segDist > 9
+            ? `rgba(239, 68, 68, ${frac * 0.85})`
+            : `rgba(56, 189, 248, ${frac * 0.72})`;
+          radCtx.lineWidth = 1.5 + frac * 3.0;
+          radCtx.lineCap = "round";
+          radCtx.beginPath();
+          radCtx.moveTo(x0, y0);
+          radCtx.lineTo(x1, y1);
+          radCtx.stroke();
         }
       }
 
@@ -251,8 +278,8 @@
       }
 
       // Glowing Puck
-      if (radarData.puck) {
-        const [rx, ry] = worldToRadar(radarData.puck[0], radarData.puck[1], w, h);
+      if (radarSmoothPuck.init) {
+        const rx = radarSmoothPuck.x, ry = radarSmoothPuck.y;
         radCtx.fillStyle = "#ffffff";
         radCtx.strokeStyle = "#38bdf8";
         radCtx.lineWidth = 2;
@@ -305,14 +332,10 @@
     if (msg.kind === "radar") {
       radarData = msg;
       if (window.MHLIcescape) window.MHLIcescape.updateTelemetry(msg);
-      if (msg.puck) {
-        radarPuckTrail.push(msg.puck);
-        if (radarPuckTrail.length > 16) radarPuckTrail.shift();
-      }
       const st = el("radarStatus");
       if (st) {
         const dSec = (getSyncDelayMs() / 1000).toFixed(1);
-        st.textContent = getSyncDelayMs() > 100 ? `SYNCED -${dSec}s` : "20HZ LIVE";
+        st.textContent = getSyncDelayMs() > 100 ? `SYNCED -${dSec}s` : "30HZ LIVE";
         st.classList.add("on");
       }
       return;
@@ -517,7 +540,7 @@
     if (evt.type === "goal") {
       showGoal(evt);
     } else if (evt.type === "period_end") {
-      showSlate(`END OF ${periodLabel(evt.finished_period)} PERIOD`, "INTERMISSION Â· NEXT PERIOD SOON", 4000);
+      // Hidden so intermissions stay unobstructed
     } else if (evt.type === "game_end") {
       const a = currentState.away, h = currentState.home;
       const winner = h.score >= a.score ? h.name : a.name;
