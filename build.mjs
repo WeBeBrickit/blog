@@ -254,16 +254,20 @@ function listCardsHtml(lists) {
 
 function homePage(site, lists) {
   const projects = Array.isArray(site.projects) ? site.projects : [];
+  const wipProjects = Array.isArray(site.wipProjects) ? site.wipProjects : [];
   const projHtml = projects.length
     ? `<ol class="slots">${projects.map(projectCard).join("\n")}</ol>`
     : `<p class="empty">More projects coming soon.</p>`;
+  const wipSection = wipProjects.length
+    ? `\n<section class="list" aria-labelledby="wip-h">\n  <h2 id="wip-h">WIP Projects</h2>\n  <div class="dialog menu"><ol class="slots">${wipProjects.map(projectCard).join("\n")}</ol></div>\n</section>`
+    : "";
   const listsHtml = lists.length
     ? `<ol class="slots">${listCardsHtml(lists)}</ol>`
     : `<p class="empty">No lists yet.</p>`;
   return `<section class="list" aria-labelledby="projects-h">
   <h2 id="projects-h">Projects</h2>
   <div class="dialog menu">${projHtml}</div>
-</section>
+</section>${wipSection}
 <section class="list" aria-labelledby="lists-h">
   <h2 id="lists-h">Lists</h2>
   <div class="dialog menu">${listsHtml}</div>
