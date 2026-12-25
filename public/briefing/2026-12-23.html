@@ -1,0 +1,611 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Morning Briefing — Wednesday, December 23, 2026</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bangers&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --ink: #16102A;
+      --page: #DCE6B4;
+      --panel: #FFF8E1;
+      --lime: #C6F24E;
+      --purple: #6A1FC2;
+      --magenta: #B8157A;
+      --pink: #FF4FB3;
+      --teal: #0B6E6A;
+      --aqua: #2EC4B6;
+      --tangerine: #FF8A1F;
+      --red: #D7261E;
+      --yellow: #FFD23F;
+      --violet: #2A0E4F;
+      --lions-blue: #0076B6;
+      --wings-red: #CE1126;
+      --sharks-teal: #006D75;
+      --nhl-slate: #1D2940;
+      --display: "Bangers", Impact, "Arial Black", sans-serif;
+      --body: -apple-system, "Segoe UI", sans-serif;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      background: var(--page);
+      overflow-x: hidden;
+    }
+
+    body {
+      margin: 0;
+      padding: 20px 16px 48px;
+      font-family: var(--body);
+      font-size: 16px;
+      line-height: 1.5;
+      color: var(--ink);
+      background: transparent;
+      position: relative;
+      overflow-x: hidden;
+    }
+
+    body::before {
+      content: "";
+      position: fixed;
+      inset: -50%;
+      z-index: -1;
+      pointer-events: none;
+      background-image:
+        radial-gradient(circle, rgba(106, 31, 194, 0.16) 1.5px, transparent 1.6px),
+        radial-gradient(circle, rgba(106, 31, 194, 0.16) 1.5px, transparent 1.6px);
+      background-size: 10px 10px;
+      background-position: 0 0, 5px 5px;
+      transform: rotate(15deg);
+    }
+
+    .page-wrap {
+      max-width: 900px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 22px;
+    }
+
+    a {
+      color: var(--ink);
+      font-weight: 700;
+      text-decoration: underline;
+      text-decoration-thickness: 2px;
+      text-underline-offset: 2px;
+    }
+
+    a:hover, a:focus-visible {
+      text-decoration-color: var(--pink);
+      text-decoration-thickness: 3px;
+    }
+
+    /* SPLASH BAND */
+    .splash {
+      position: relative;
+      background:
+        radial-gradient(circle at 88% 18%, rgba(255, 79, 179, 0.48), transparent 44%),
+        radial-gradient(circle at 12% 84%, rgba(46, 196, 182, 0.42), transparent 46%),
+        linear-gradient(135deg, var(--violet) 0%, var(--purple) 52%, var(--teal) 100%);
+      border: 5px solid var(--ink);
+      box-shadow: 8px 8px 0 var(--ink);
+      padding: 20px 22px 22px;
+      overflow: hidden;
+    }
+
+    .date-tag {
+      display: inline-block;
+      background: var(--tangerine);
+      color: var(--ink);
+      border: 3px solid var(--ink);
+      box-shadow: 3px 3px 0 var(--ink);
+      padding: 4px 12px;
+      font-family: var(--display);
+      font-size: 19px;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      transform: rotate(-2deg);
+      margin-bottom: 12px;
+    }
+
+    .splash-title {
+      margin: 4px 0 6px;
+      font-family: var(--display);
+      font-size: 52px;
+      line-height: 1.02;
+      letter-spacing: 1.5px;
+      color: var(--lime);
+      -webkit-text-stroke: 2px var(--ink);
+      paint-order: stroke fill;
+      text-shadow: 4px 4px 0 var(--ink);
+      transform: skewX(-6deg);
+      transform-origin: bottom left;
+    }
+
+    .splash-sub {
+      margin: 0 0 12px;
+      color: #FFF8E1;
+      font-weight: 600;
+      font-size: 17px;
+      text-shadow: 2px 2px 0 var(--ink);
+      max-width: 720px;
+    }
+
+    .crackle-stage {
+      position: relative;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin: 6px 0 14px;
+    }
+
+    .crackle-svg {
+      display: block;
+      width: 100%;
+      max-width: 730px;
+      height: auto;
+      flex: 1 1 auto;
+    }
+
+    .sfx-word {
+      font-family: var(--display);
+      font-size: 28px;
+      line-height: 1;
+      letter-spacing: 1.5px;
+      color: var(--red);
+      -webkit-text-stroke: 1.5px var(--ink);
+      paint-order: stroke fill;
+      text-shadow: 3px 3px 0 var(--ink);
+      transform: rotate(-9deg);
+      white-space: nowrap;
+      flex-shrink: 0;
+      user-select: none;
+    }
+
+    .acts-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+    }
+
+    .act-box {
+      background: var(--panel);
+      color: var(--ink);
+      border: 3px solid var(--ink);
+      box-shadow: 4px 4px 0 var(--ink);
+      padding: 10px 12px;
+      font-size: 14px;
+      line-height: 1.4;
+    }
+
+    .act-time {
+      display: block;
+      font-weight: 800;
+      color: var(--purple);
+      font-size: 13px;
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+      margin-bottom: 3px;
+    }
+
+    /* COMIC PANELS */
+    .two-up {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 22px;
+      align-items: start;
+    }
+
+    .panel {
+      background: var(--panel);
+      border: 4px solid var(--ink);
+      box-shadow: 6px 6px 0 var(--ink);
+      padding: 18px 20px 20px;
+    }
+
+    .panel-banner {
+      display: inline-block;
+      margin: -6px 0 14px -4px;
+      padding: 6px 26px 6px 14px;
+      font-family: var(--display);
+      font-size: 26px;
+      line-height: 1.1;
+      letter-spacing: 1.2px;
+      text-transform: uppercase;
+      border: 3px solid var(--ink);
+      clip-path: polygon(0 0, 100% 0, calc(100% - 14px) 100%, 0 100%);
+    }
+
+    .banner-purple    { background: var(--purple);    color: #FFFFFF; text-shadow: 2px 2px 0 var(--ink); }
+    .banner-teal      { background: var(--teal);      color: #FFFFFF; text-shadow: 2px 2px 0 var(--ink); }
+    .banner-lime      { background: var(--lime);      color: var(--ink); }
+    .banner-red       { background: var(--red);       color: #FFFFFF; text-shadow: 2px 2px 0 var(--ink); }
+    .banner-magenta   { background: var(--magenta);   color: #FFFFFF; text-shadow: 2px 2px 0 var(--ink); }
+    .banner-yellow    { background: var(--yellow);    color: var(--ink); }
+    .banner-tangerine { background: var(--tangerine); color: var(--ink); }
+    .banner-lions     { background: var(--lions-blue); color: #FFFFFF; text-shadow: 2px 2px 0 var(--ink); }
+    .banner-nhl       { background: var(--nhl-slate); color: #FFFFFF; text-shadow: 2px 2px 0 var(--ink); }
+
+    .sub-head {
+      margin: 14px 0 6px;
+      font-family: var(--display);
+      font-size: 21px;
+      letter-spacing: 0.9px;
+      text-transform: uppercase;
+      color: var(--magenta);
+    }
+
+    .sub-head:first-of-type {
+      margin-top: 2px;
+    }
+
+    /* Team sub-heading overrides */
+    .sub-wings  { color: var(--wings-red); }
+    .sub-sharks { color: var(--sharks-teal); }
+
+    /* Today's pick starburst */
+    .pick-row {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      margin: 4px 0 14px;
+      padding: 12px 14px;
+      background: #FFFDF2;
+      border: 3px solid var(--ink);
+      box-shadow: 4px 4px 0 var(--ink);
+    }
+
+    .starburst {
+      flex-shrink: 0;
+      width: 118px;
+      height: 82px;
+      background: var(--lime);
+      color: var(--purple);
+      font-family: var(--display);
+      font-size: 21px;
+      line-height: 1;
+      letter-spacing: 0.8px;
+      text-align: center;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 10px;
+      clip-path: polygon(
+        50% 0%, 63% 18%, 85% 8%, 80% 30%, 100% 38%,
+        84% 55%, 97% 76%, 75% 78%, 74% 99%, 54% 84%,
+        36% 100%, 33% 79%, 10% 85%, 20% 62%, 0% 50%,
+        19% 35%, 9% 14%, 34% 21%
+      );
+      filter: drop-shadow(2px 2px 0 var(--ink));
+    }
+
+    .pick-copy p {
+      margin: 0 0 6px;
+    }
+
+    .pick-copy p:last-child {
+      margin-bottom: 0;
+    }
+
+    /* Lists */
+    ol.comic-list {
+      margin: 6px 0 0;
+      padding-left: 0;
+      list-style: none;
+      counter-reset: item;
+    }
+
+    ol.comic-list > li {
+      counter-increment: item;
+      position: relative;
+      padding-left: 26px;
+      margin-bottom: 9px;
+    }
+
+    ol.comic-list > li:last-child {
+      margin-bottom: 0;
+    }
+
+    ol.comic-list > li::before {
+      content: counter(item) ".";
+      position: absolute;
+      left: 0;
+      top: 0;
+      font-weight: 800;
+      color: var(--purple);
+    }
+
+    ul.clean-list {
+      margin: 6px 0 0;
+      padding-left: 18px;
+    }
+
+    ul.clean-list > li {
+      margin-bottom: 8px;
+    }
+
+    ul.clean-list > li:last-child {
+      margin-bottom: 0;
+    }
+
+    p {
+      margin: 0 0 9px;
+    }
+
+    p:last-child {
+      margin-bottom: 0;
+    }
+
+    .muted-note {
+      font-size: 14px;
+      font-weight: 600;
+    }
+
+    @media (max-width: 740px) {
+      .two-up {
+        grid-template-columns: 1fr;
+      }
+      .acts-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 640px) {
+      body {
+        padding: 14px 16px 36px;
+      }
+      .splash {
+        padding: 16px 14px 18px;
+        box-shadow: 6px 6px 0 var(--ink);
+      }
+      .panel {
+        padding: 16px 14px 18px;
+        box-shadow: 5px 5px 0 var(--ink);
+      }
+      .splash-title {
+        font-size: 36px;
+      }
+      .crackle-stage {
+        flex-direction: column;
+        align-items: stretch;
+      }
+      .sfx-word {
+        align-self: flex-end;
+        font-size: 24px;
+        margin-top: -6px;
+      }
+      .pick-row {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="page-wrap">
+
+    <!-- SPLASH BAND -->
+    <header class="splash">
+      <div class="date-tag">WEDNESDAY · DECEMBER 23, 2026</div>
+      <h1 class="splash-title">MORNING BRIEFING</h1>
+      <p class="splash-sub">Flood Watch storms roll through Atlanta before tomorrow's freeze, Wings and Sharks skate into break on hot streaks, and KoboldCpp v1.127 adds local music + tiny TTS.</p>
+
+      <div class="crackle-stage">
+        <svg class="crackle-svg" viewBox="0 0 840 170" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <defs>
+            <radialGradient id="limeGlow" cx="50%" cy="50%" r="50%">
+              <stop offset="0%" stop-color="#C6F24E" stop-opacity="0.55"/>
+              <stop offset="100%" stop-color="#C6F24E" stop-opacity="0"/>
+            </radialGradient>
+            <radialGradient id="pinkGlow" cx="50%" cy="50%" r="50%">
+              <stop offset="0%" stop-color="#FF4FB3" stop-opacity="0.45"/>
+              <stop offset="100%" stop-color="#FF4FB3" stop-opacity="0"/>
+            </radialGradient>
+          </defs>
+
+          <!-- Soft cosmic glows -->
+          <circle cx="240" cy="86" r="80" fill="url(#limeGlow)"/>
+          <circle cx="570" cy="82" r="76" fill="url(#pinkGlow)"/>
+
+          <!-- Faint radiating energy lines -->
+          <g stroke="#C6F24E" stroke-opacity="0.32" stroke-width="2" stroke-linecap="round">
+            <line x1="420" y1="85" x2="60" y2="26"/>
+            <line x1="420" y1="85" x2="115" y2="148"/>
+            <line x1="420" y1="85" x2="295" y2="18"/>
+            <line x1="420" y1="85" x2="545" y2="20"/>
+            <line x1="420" y1="85" x2="770" y2="34"/>
+            <line x1="420" y1="85" x2="795" y2="136"/>
+            <line x1="420" y1="85" x2="590" y2="154"/>
+            <line x1="420" y1="85" x2="250" y2="152"/>
+          </g>
+
+          <!-- Cosmic crackle ink blobs with neon rims -->
+          <g stroke-width="3">
+            <path d="M98,64 C112,48 138,52 142,70 C147,90 124,104 106,96 C88,88 86,78 98,64 Z" fill="#16102A" stroke="#2EC4B6"/>
+            <path d="M188,108 C202,94 230,96 234,116 C237,132 214,142 195,134 C178,128 176,120 188,108 Z" fill="#16102A" stroke="#FF4FB3"/>
+            <path d="M278,44 C294,30 318,38 320,56 C322,74 298,84 282,74 C268,66 265,55 278,44 Z" fill="#16102A" stroke="#C6F24E"/>
+            <path d="M518,104 C536,92 560,98 562,118 C564,136 538,144 520,134 C504,126 502,114 518,104 Z" fill="#16102A" stroke="#C6F24E"/>
+            <path d="M622,42 C642,30 666,38 668,58 C670,76 644,86 624,76 C608,68 606,52 622,42 Z" fill="#16102A" stroke="#2EC4B6"/>
+            <path d="M726,88 C742,76 768,82 770,100 C772,118 748,128 730,118 C714,110 712,98 726,88 Z" fill="#16102A" stroke="#FF4FB3"/>
+          </g>
+
+          <!-- Ink crackle dots with colored rims -->
+          <circle cx="152" cy="40" r="8" fill="#16102A" stroke="#FF4FB3" stroke-width="2.5"/>
+          <circle cx="348" cy="126" r="9" fill="#16102A" stroke="#2EC4B6" stroke-width="2.5"/>
+          <circle cx="482" cy="42" r="7" fill="#16102A" stroke="#FF4FB3" stroke-width="2.5"/>
+          <circle cx="688" cy="128" r="8" fill="#16102A" stroke="#C6F24E" stroke-width="2.5"/>
+          <circle cx="56" cy="116" r="6" fill="#16102A" stroke="#C6F24E" stroke-width="2"/>
+          <circle cx="792" cy="54" r="6" fill="#16102A" stroke="#2EC4B6" stroke-width="2"/>
+
+          <!-- Lime & yellow energy specks -->
+          <g fill="#C6F24E">
+            <circle cx="74" cy="36" r="2.5"/>
+            <circle cx="176" cy="76" r="3"/>
+            <circle cx="256" cy="134" r="2.5"/>
+            <circle cx="586" cy="32" r="3"/>
+            <circle cx="744" cy="44" r="2.5"/>
+            <circle cx="642" cy="144" r="2.5"/>
+          </g>
+          <g fill="#FFD23F">
+            <circle cx="122" cy="136" r="2.5"/>
+            <circle cx="316" cy="24" r="3"/>
+            <circle cx="458" cy="138" r="3"/>
+            <circle cx="546" cy="66" r="2.5"/>
+            <circle cx="702" cy="54" r="2.5"/>
+            <circle cx="808" cy="108" r="3"/>
+          </g>
+
+          <!-- One jagged yellow lightning bolt with ink outline -->
+          <polygon
+            points="448,10 388,76 426,76 376,158 468,84 428,84 474,10"
+            fill="#FFD23F"
+            stroke="#16102A"
+            stroke-width="4"
+            stroke-linejoin="round"
+          />
+        </svg>
+        <div class="sfx-word">KRAKA-BOOM!</div>
+      </div>
+
+      <div class="acts-grid">
+        <div class="act-box">
+          <span class="act-time">MORNING · 7–11 AM</span>
+          Widespread rain moves into metro Atlanta under a Flood Watch; catch the sports &amp; AI rundown with coffee.
+        </div>
+        <div class="act-box">
+          <span class="act-time">AFTERNOON · 12–5 PM</span>
+          Heaviest storms and 1–3&quot; rainfall risk peak; check holiday travel alerts before heading anywhere.
+        </div>
+        <div class="act-box">
+          <span class="act-time">EVENING · 6–10 PM</span>
+          Temp drops toward 47°F as storms clear; good indoor night for one short blog post-op or Hawks vs. Pistons at 7 PM.
+        </div>
+      </div>
+    </header>
+
+    <!-- 1. TODAY'S PROJECTS -->
+    <section class="panel" aria-labelledby="h-projects">
+      <h2 id="h-projects" class="panel-banner banner-purple">Today's Projects</h2>
+
+      <div class="pick-row">
+        <div class="starburst">TODAY'S PICK!</div>
+        <div class="pick-copy">
+          <p><strong>Main pick — Project blog (<code>webebrickit.com</code>):</strong> Write and push one short Markdown post-op for a recent finished milestone (such as Otto walking or your local Hermes/Qwen4 workflow). Clean 30–45 minute Wednesday-night win with zero hardware setup friction.</p>
+          <p><strong>Lighter alternative — Rocket League:</strong> Run one focused 3-game ranked 2s batch working strictly on patience and shadow defense instead of diving in (CARL2's &ldquo;too stabby&rdquo; note).</p>
+        </div>
+      </div>
+
+      <ol class="comic-list">
+        <li><strong>Project blog:</strong> Retro Game Boy Color Markdown post-ops on Cloudflare Workers — <em>next step:</em> draft one short post-op entry and push to <code>webebrickit/blog</code>.</li>
+        <li><strong>Pokémon Pinball tall view:</strong> Pret disassembly (Cygwin/VS Code) + custom Gambatte RetroArch core — <em>next step:</em> outline or test the sideload path for running the custom core on iPhone.</li>
+        <li><strong>Local AI agent:</strong> Offline stack + <code>kobold-image</code> &amp; LTX-2.3 skills running — <em>next step:</em> dial in 16x16–32x32 game-sprite prompts (or test KoboldCpp v1.127's tiny <code>tiny-voca</code> TTS toward the Pi voice idea).</li>
+        <li><strong>Kitchen tablet:</strong> RPi 5 + 10.1&quot; screen with finicky touch, broken uxplay, and Pi OS friction — <em>next step:</em> test a lightweight kiosk/Android image or an AirPlay replacement for uxplay.</li>
+        <li><strong>Otto robot:</strong> 3D-printed kit walking with trims set — <em>next step:</em> add an extra walk sequence or sensor trigger when ready.</li>
+        <li><strong>Rocket League:</strong> Solo-queue 2s push toward Grand Champion (C1 ~1100 MMR in Sept) — <em>next step:</em> one 3-game batch prioritizing disciplined second-man challenges.</li>
+        <li><strong>Visualizers:</strong> Python + TouchDesigner with future EEG/OpenBCI goal — <em>next step:</em> build one small TouchDesigner patch driven by synthetic or audio input.</li>
+      </ol>
+    </section>
+
+    <!-- 2. WEATHER + 3. ATLANTA EVENTS -->
+    <div class="two-up">
+      <section class="panel" aria-labelledby="h-weather">
+        <h2 id="h-weather" class="panel-banner banner-teal">Weather · Atlanta</h2>
+        <p><strong>Today (Wed, Dec 23):</strong> High near <strong>65–66°F</strong> early/midday, dropping to <strong>47°F</strong> tonight ahead of a sharp cold front.</p>
+        <p><strong>Rain &amp; storms:</strong> Widespread heavy rain and afternoon/evening thunderstorms bringing <strong>1–3 inches</strong> total rainfall. A <a href="https://www.weather.gov/ffc/">NWS Peachtree City Flood Watch</a> runs through early Thursday evening for metro Atlanta, alongside 30–35 mph wind gusts and an isolated severe storm/wind threat.</p>
+        <p class="muted-note"><strong>Heads-up:</strong> Temps plunge sharply into Christmas Eve (Thu Dec 24) with brief flurries or a wintry mix possible.</p>
+      </section>
+
+      <section class="panel" aria-labelledby="h-events">
+        <h2 id="h-events" class="panel-banner banner-lime">Atlanta Events</h2>
+        <h3 class="sub-head">Today</h3>
+        <ul class="clean-list">
+          <li><strong>Hawks vs. Pistons:</strong> <a href="https://www.statefarmarena.com/">State Farm Arena</a>, 7:00 PM ET (Peachtree TV / WANF).</li>
+          <li><strong>ASO <em>Sounds of the Season</em>:</strong> <a href="https://www.aso.org/">Atlanta Symphony Hall</a>, 7:00 PM ET.</li>
+          <li><strong><em>NUTCRACKER! Magical Christmas Ballet</em>:</strong> <a href="https://www.foxtheatre.org/">The Fox Theatre</a>, matinee &amp; evening shows (Dec 23–24).</li>
+          <li><strong>Garden Lights, Holiday Nights:</strong> <a href="https://atlantabg.org/">Atlanta Botanical Garden</a>, evening walk-through lights.</li>
+        </ul>
+
+        <h3 class="sub-head">Coming Up</h3>
+        <ul class="clean-list">
+          <li><strong>The Peach Drop (NYE):</strong> <a href="https://www.atlantaga.gov/">Underground Atlanta</a>, Thu Dec 31 (starts 7:00 PM ET; free street party with Mariah the Scientist, Shawn Mullins &amp; midnight drone show).</li>
+          <li><strong>Chick-fil-A Peach Bowl:</strong> <a href="https://www.collegefootballplayoff.com/">Mercedes-Benz Stadium</a>, Fri Jan 1 at 4:00 PM ET (#1 Georgia vs. #8 BYU CFP Quarterfinal — expect heavy downtown traffic).</li>
+          <li><strong>Falcons vs. Saints:</strong> <a href="https://www.atlantafalcons.com/">Mercedes-Benz Stadium</a>, Sun Jan 3 at 1:00 PM ET (FOX).</li>
+          <li><strong>Hawks homestand:</strong> <a href="https://www.statefarmarena.com/">State Farm Arena</a> vs. Hornets (Dec 26, 3:30 PM), Bucks (Dec 31, 3:00 PM), Mavs (Jan 2, 7:30 PM), Spurs (Jan 10, 3:00 PM).</li>
+        </ul>
+      </section>
+    </div>
+
+    <!-- 4. DETROIT LIONS + 5. NHL -->
+    <div class="two-up">
+      <section class="panel" aria-labelledby="h-lions">
+        <h2 id="h-lions" class="panel-banner banner-lions">Detroit Lions</h2>
+        <p><strong>Last game (Sun, Dec 20):</strong> <a href="https://www.detroitlions.com/">Lions 27, Vikings 24</a> on SNF — Detroit moved to <strong>11–3</strong> (tied 1st in NFC North) behind Jahmyr Gibbs's 133 rushing yards &amp; 2 TDs (franchise-record 21st TD), 7 sacks, and D.J. Reed's pick-six.</p>
+        <p><strong>Next game (Week 16):</strong> vs. <strong>New York Giants</strong> on <strong>Mon, Dec 28 at 8:15 PM ET</strong> on <strong>ESPN / ABC</strong> — airs OTA in Atlanta on <strong>ABC (WSB-TV, ch. 2)</strong> (<a href="https://506sports.com/nfl.php?yr=2026&amp;wk=16">506 Sports Week 16</a>). <em>Week 17 at Chicago (Sun Jan 3, 4:25 PM ET on FOX) won't clash with Falcons–Saints at 1:00 PM.</em></p>
+        <p><strong>News:</strong> WR Amon-Ra St. Brown's rib injury isn't long-term, leaving a realistic shot he suits up against New York.</p>
+      </section>
+
+      <section class="panel" aria-labelledby="h-nhl">
+        <h2 id="h-nhl" class="panel-banner banner-nhl">NHL · Wings &amp; Sharks</h2>
+
+        <h3 class="sub-head sub-wings">Detroit Red Wings (14–18–5 · 33 pts)</h3>
+        <p><strong>Last night (Dec 22):</strong> <a href="https://www.nhl.com/redwings">Beat Maple Leafs 6–3</a> at home — Kirby Dach, Alex DeBrincat, and Lucas Raymond each posted 1G, 1A for Detroit's 4th win in 5 games.</p>
+        <p><strong>Next game:</strong> at Nashville Predators, <strong>Sat, Dec 26 at 7:00 PM ET</strong> (post-break). Watch from Atlanta on <strong>ESPN+ (NHL Power Play)</strong> (local: Detroit SportsNet).</p>
+        <p><strong>News:</strong> D Ben Chiarot (upper-body) returned to practice Dec 21 as day-to-day after missing one game.</p>
+
+        <h3 class="sub-head sub-sharks">San Jose Sharks (19–18–3 · 41 pts)</h3>
+        <p><strong>Last night (Dec 22):</strong> <a href="https://www.nhl.com/sharks">Beat Kraken 5–2</a> for a <strong>5th straight win</strong> (longest streak in 7 years) and a 3-0-0 road sweep — Macklin Celebrini stretched his point streak to 13 games (1G, 1A) and Kiefer Sherwood scored twice.</p>
+        <p><strong>Next game:</strong> vs. Vegas Golden Knights, <strong>Sat, Dec 26 at 10:00 PM ET</strong>. Watch from Atlanta on <strong>ESPN+ (NHL Power Play)</strong> (local: NBC Sports California).</p>
+        <p><strong>News:</strong> F Michael Misa (upper-body collision) and F Ivar Stenberg (lower-body late scratch) will be re-evaluated in San Jose; G Yaroslav Askarov remains on IR.</p>
+      </section>
+    </div>
+
+    <!-- 6. LOCAL AI NEWS -->
+    <section class="panel" aria-labelledby="h-ai">
+      <h2 id="h-ai" class="panel-banner banner-red">Local AI News</h2>
+      <ol class="comic-list">
+        <li><strong>Watch Check — <a href="https://github.com/LostRuins/koboldcpp/releases/tag/v1.127">KoboldCpp v1.127</a> (Dec 21):</strong> Adds upstream support for <a href="https://huggingface.co/unsloth/Muse-Glimmer-1.5-30B-GGUF/tree/main">Muse Glimmer 1.5 30B</a>, <a href="https://huggingface.co/unsloth/NemoChonk-Nano-95B-A7B-Preview-GGUF/tree/main">Mistral NemoChonk Nano 95B-A7B</a>, <a href="https://huggingface.co/koboldcpp/tts/resolve/main/audiocpp/tiny-voca-f32.gguf">tiny-voca</a> ultra-fast TTS, <a href="https://huggingface.co/koboldcpp/music/resolve/main/ace-music-v1-flash/ace-music-v1-flash-q4_0.gguf">Ace Music V1 Flash</a> (<code>--musicllm</code>), <code>.srt</code> Whisper output, <code>--ple</code> shard swapping, Qwen4/Inkling2 fixes, plus a <em>&ldquo;Major sd.cpp refactor (DGL support) — Upstream stable-diffusion.cpp had a major architectural refactor to use a new internal scripting language called dgl... SDXL Photomaker currently does not work.&rdquo;</em> (No FLUX 3 / Klein or LTX-2.5+ notes in v1.127.)<br>
+        <em>Hardware fit:</em> <code>tiny-voca</code> (~18–24 MB) and Ace Music Q4_0 run comfortably on your single 12GB 4070 Ti or CPU; Muse Glimmer 30B Q4 (~18GB) fits across 4070 Ti + 1070 (~17–18GB) with minimal RAM spill or easily across the 3-GPU ~27GB RPC pool; NemoChonk 95B-A7B Q4 (~50GB+) requires heavy 32GB system RAM/disk offload.</li>
+        <li><strong><a href="https://github.com/ggml-org/llama.cpp/releases">llama.cpp b13649</a> (Dec 23):</strong> Fresh upstream release continuing post-v1.0.0 backend/Metal/kernel fixes that feed into upcoming KoboldCpp syncs; no action needed unless building custom binaries.</li>
+      </ol>
+    </section>
+
+    <!-- 7. MONEY MARKET -->
+    <section class="panel" aria-labelledby="h-money">
+      <h2 id="h-money" class="panel-banner banner-magenta">Money Market</h2>
+      <ul class="clean-list">
+        <li><strong><a href="https://cranedata.com/">Crane 100 Money Fund Index</a> (~3.97%):</strong> The top 100 taxable MMFs average ~3.97% 7-day yield (retail/institutional funds broadly ~3.8%–4.0%, e.g., VMFXX ~3.96%–4.11%, SPAXX ~3.77%–3.85%), sitting just under late-December T-bills (~4.15%–4.20%) across $8T+ in MMF assets.</li>
+        <li><strong><a href="https://www.cmegroup.com/markets/interest-rates/cme-fedwatch-tool.html">CME FedWatch</a> (4.00%–4.25% target):</strong> Following the Fed's Dec 8–9 25 bps hike, futures price an ~85%–88% chance of a hold at the January 2027 meeting — keeping parked cash yields anchored near ~4% heading into Q1.</li>
+      </ul>
+    </section>
+
+    <!-- 8. NEW MUSIC -->
+    <section class="panel" aria-labelledby="h-music">
+      <h2 id="h-music" class="panel-banner banner-yellow">New Music</h2>
+      <ul class="clean-list">
+        <li><strong>SAULT — <em>Untitled (Courage)</em> (Album, Dec 21–22):</strong> Surprise 10-track soul/funk/alt-R&amp;B drop via Forever Living Originals featuring Pino Palladino, Dave Okumu, and Jungle (<a href="https://www.stereogum.com/2390886/sault-release-latest-surprise-album-untitled-courage/news/">Stereogum</a>).</li>
+        <li><strong>Kim Petras &amp; Frost Children — <em>FC vs. KP</em> (EP, Dec 22):</strong> Surprise 3-track hyperpop/club EP (&ldquo;Flaurrr,&rdquo; &ldquo;Pole,&rdquo; &ldquo;Murderous&rdquo;) via RCA capping their 2026 <em>Detour</em> run (<a href="https://www.thefader.com/">The Fader</a>).</li>
+        <li><strong>Man With a Mission — <em>The Circus</em> (Album, Dec 23):</strong> New Japanese rock studio release out today (<a href="https://consequence.net/">Consequence</a>).</li>
+      </ul>
+    </section>
+
+    <!-- 9. HEADLINES -->
+    <section class="panel" aria-labelledby="h-headlines">
+      <h2 id="h-headlines" class="panel-banner banner-tangerine">Headlines</h2>
+      <ol class="comic-list">
+        <li><strong>Clint Eastwood dies at 96:</strong> The Oscar-winning actor and director passed away peacefully Dec 22 at his Carmel ranch, closing a seven-decade career while sparking renewed catalog and retrospective demand for theaters and studio rights holders (<a href="https://www.theguardian.com/">The Guardian</a>).</li>
+        <li><strong>Red Cross HQ $25M sale draws fire:</strong> Congressional Democrats and the American Red Cross pushed back after the GSA signed a deal to sell the Red Cross's historic D.C. headquarters far below market value to Trump's library foundation, advancing White House expansion plans while triggering oversight fights (<a href="https://www.cbsnews.com/">CBS News</a>).</li>
+        <li><strong>Congress sends AI chip export bill to Trump:</strong> Lawmakers overwhelmingly passed the <em>Export Controls Modernization Act of 2026</em> requiring data-center chip tracking and stricter China curbs, raising compliance overhead for Nvidia and cloud firms while backing defense hawks and U.S. verification vendors (<a href="https://www.congress.biz/bill/s6088-export-controls-modernization-act-of-2026">Congress.biz</a>).</li>
+        <li><strong>Trump &amp; Israeli PM Eisenkot pause on Iran strikes:</strong> At Mar-a-Lago, Trump and new Israeli PM Gadi Eisenkot said they have &ldquo;no immediate plan&rdquo; for new military action against Iran, easing short-term oil-shock fears for energy markets while maintaining economic pressure (<a href="https://www.wuft.org/">WUFT</a>).</li>
+        <li><strong>Pre-Christmas storm snarls U.S. travel:</strong> Snow across the Midwest/Northeast and a fatal tornado in Jasper County, Texas prompted widespread airline waivers, helping travelers rebook while straining holiday carriers and property insurers (<a href="https://www.kgw.com/">KGW</a>).</li>
+      </ol>
+    </section>
+
+  </main>
+</body>
+</html>
