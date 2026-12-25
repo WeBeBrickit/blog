@@ -486,7 +486,7 @@
     const upEl = el("upNextBar");
     if (upEl && state.up_next && state.up_next.away && state.up_next.home) {
       const u = state.up_next;
-      upEl.innerHTML = `<span><span class="muted">UP NEXT:</span> <img class="pixel-logo tab-logo" src="logos/${u.away.abbr}.png" alt="" />${u.away.abbr} @ <img class="pixel-logo tab-logo" src="logos/${u.home.abbr}.png" alt="" />${u.home.abbr}</span><span class="muted">S${u.season} Â· G${u.game_num}/${u.total_games}</span>`;
+      upEl.innerHTML = `<span><span class="muted">UP NEXT:</span> <img class="pixel-logo tab-logo" src="logos/${u.away.abbr}.png" alt="" />${u.away.abbr} @ <img class="pixel-logo tab-logo" src="logos/${u.home.abbr}.png" alt="" />${u.home.abbr}</span><span class="muted">S${u.season} · G${u.game_num}/${u.total_games}</span>`;
       upEl.classList.remove("hidden");
     }
 
@@ -569,11 +569,11 @@
     el("recentGames").innerHTML = recent.length
       ? recent.slice(0, 6).map(g =>
           `<div class="recent-item">
-            <span>${g.away} <b>${g.away_score}</b> â€” <b>${g.home_score}</b> ${g.home}</span>
+            <span>${g.away} <b>${g.away_score}</b> — <b>${g.home_score}</b> ${g.home}</span>
             <span class="muted">FINAL (${g.winner})</span>
           </div>`
         ).join("")
-      : `<div class="muted small">Waiting for completed gamesâ€¦</div>`;
+      : `<div class="muted small">Waiting for completed games…</div>`;
   }
 
   // Default empty standings before WS connects
@@ -684,7 +684,7 @@
           });
           hls.on(Hls.Events.ERROR, (_, data) => {
             if (data && data.fatal) {
-              feedTag.textContent = "VIDEO: RECONNECTINGâ€¦";
+              feedTag.textContent = "VIDEO: RECONNECTING…";
               scheduleVideoRetry(3500);
             }
           });
@@ -714,7 +714,7 @@
         };
         pc.onconnectionstatechange = () => {
           if (pc && (pc.connectionState === "failed" || pc.connectionState === "disconnected")) {
-            feedTag.textContent = "VIDEO: RECONNECTINGâ€¦";
+            feedTag.textContent = "VIDEO: RECONNECTING…";
             scheduleVideoRetry(3500);
           }
         };
@@ -737,7 +737,7 @@
       }
     }
 
-    feedTag.textContent = "VIDEO: STANDBY (RETRYINGâ€¦)";
+    feedTag.textContent = "VIDEO: STANDBY (RETRYING…)";
     scheduleVideoRetry(5000);
   }
 
@@ -794,7 +794,7 @@
 
   btnVideoSound.addEventListener("click", () => {
     video.muted = !video.muted;
-    btnVideoSound.textContent = video.muted ? "ðŸ”‡ Unmute Game Audio" : "ðŸ”Š Mute Game Audio";
+    btnVideoSound.textContent = video.muted ? "🔇 Unmute Game Audio" : "🔊 Mute Game Audio";
   });
 
   // Boot
