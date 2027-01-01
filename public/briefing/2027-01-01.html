@@ -1,0 +1,574 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Morning Briefing · Friday, January 1, 2027</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bangers&display=swap">
+  <style>
+    :root {
+      --ink: #16102A;
+      --page: #DCE6B4;
+      --panel: #FFF8E1;
+      --lime: #C6F24E;
+      --purple: #6A1FC2;
+      --magenta: #B8157A;
+      --pink: #FF4FB3;
+      --teal: #0B6E6A;
+      --aqua: #2EC4B6;
+      --tangerine: #FF8A1F;
+      --red: #D7261E;
+      --yellow: #FFD23F;
+      --violet: #2A0E4F;
+      --lions-blue: #0076B6;
+      --wings-red: #CE1126;
+      --sharks-teal: #006D75;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      overflow-x: hidden;
+    }
+
+    body {
+      margin: 0;
+      padding: 20px 16px 44px;
+      background-color: var(--page);
+      color: var(--ink);
+      font-family: -apple-system, "Segoe UI", sans-serif;
+      font-size: 16px;
+      line-height: 1.5;
+      position: relative;
+      overflow-x: hidden;
+    }
+
+    body::before {
+      content: "";
+      position: fixed;
+      inset: -50%;
+      z-index: -1;
+      pointer-events: none;
+      background-image:
+        radial-gradient(circle, rgba(106, 31, 194, 0.16) 1.5px, transparent 1.6px),
+        radial-gradient(circle, rgba(106, 31, 194, 0.16) 1.5px, transparent 1.6px);
+      background-size: 10px 10px;
+      background-position: 0 0, 5px 5px;
+      transform: rotate(15deg);
+    }
+
+    .page-wrap {
+      max-width: 900px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 22px;
+    }
+
+    /* Splash Band */
+    .splash {
+      position: relative;
+      padding: 22px 22px 20px;
+      background:
+        radial-gradient(circle at 90% 14%, rgba(255, 79, 179, 0.42) 0%, rgba(255, 79, 179, 0) 44%),
+        radial-gradient(circle at 10% 88%, rgba(46, 196, 182, 0.36) 0%, rgba(46, 196, 182, 0) 46%),
+        linear-gradient(135deg, var(--violet) 0%, var(--purple) 52%, var(--teal) 100%);
+      border: 5px solid var(--ink);
+      box-shadow: 8px 8px 0 var(--ink);
+      color: var(--panel);
+      overflow: hidden;
+    }
+
+    .splash-top {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 10px;
+    }
+
+    .date-caption {
+      display: inline-block;
+      background: var(--tangerine);
+      color: var(--ink);
+      border: 3px solid var(--ink);
+      box-shadow: 4px 4px 0 var(--ink);
+      padding: 4px 12px;
+      font-weight: 800;
+      font-size: 13px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      transform: rotate(-2deg);
+    }
+
+    .splash-title {
+      margin: 6px 0 0;
+      font-family: 'Bangers', Impact, "Arial Black", sans-serif;
+      font-size: 52px;
+      line-height: 1.02;
+      letter-spacing: 0.04em;
+      color: var(--lime);
+      -webkit-text-stroke: 2.5px var(--ink);
+      paint-order: stroke fill;
+      text-shadow: 4px 4px 0 var(--ink);
+      transform: skewX(-4deg);
+      transform-origin: bottom left;
+    }
+
+    .splash-sub {
+      margin: 2px 0 4px;
+      font-size: 16px;
+      font-weight: 600;
+      color: var(--panel);
+      text-shadow: 1px 1px 0 var(--ink);
+      max-width: 68ch;
+    }
+
+    .splash-art-wrap {
+      position: relative;
+      margin: 10px 0 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .splash-svg {
+      display: block;
+      width: 100%;
+      max-width: 840px;
+      height: auto;
+    }
+
+    .onomatopoeia {
+      position: absolute;
+      right: 14px;
+      top: 10px;
+      font-family: 'Bangers', Impact, "Arial Black", sans-serif;
+      font-size: 30px;
+      letter-spacing: 0.05em;
+      color: var(--red);
+      -webkit-text-stroke: 2px var(--ink);
+      paint-order: stroke fill;
+      text-shadow: 3px 3px 0 var(--ink), 0 0 10px rgba(255, 248, 225, 0.55);
+      transform: rotate(7deg);
+      pointer-events: none;
+      user-select: none;
+    }
+
+    .acts-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .act-box {
+      background: var(--panel);
+      color: var(--ink);
+      border: 3px solid var(--ink);
+      box-shadow: 4px 4px 0 var(--ink);
+      padding: 10px 12px;
+      font-size: 14px;
+      line-height: 1.4;
+    }
+
+    .act-time {
+      display: block;
+      font-weight: 800;
+      font-size: 13px;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: var(--purple);
+      margin-bottom: 3px;
+    }
+
+    /* Grids for wide screens */
+    .pair-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 22px;
+    }
+
+    @media (min-width: 720px) {
+      .pair-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        align-items: start;
+      }
+    }
+
+    /* Comic Panels */
+    .panel {
+      background: var(--panel);
+      color: var(--ink);
+      border: 4px solid var(--ink);
+      box-shadow: 6px 6px 0 var(--ink);
+      padding: 18px 18px 16px;
+    }
+
+    .panel-banner {
+      display: inline-block;
+      margin: -6px 0 14px -4px;
+      padding: 7px 26px 7px 16px;
+      font-family: 'Bangers', Impact, "Arial Black", sans-serif;
+      font-size: 26px;
+      line-height: 1.05;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      border: 3px solid var(--ink);
+      clip-path: polygon(0 0, 100% 0, calc(100% - 14px) 100%, 0 100%);
+    }
+
+    .banner-purple    { background: var(--purple); color: #FFFFFF; text-shadow: 2px 2px 0 var(--ink); }
+    .banner-teal      { background: var(--teal); color: #FFFFFF; text-shadow: 2px 2px 0 var(--ink); }
+    .banner-lions     { background: var(--lions-blue); color: #FFFFFF; text-shadow: 2px 2px 0 var(--ink); }
+    .banner-lime      { background: var(--lime); color: var(--ink); }
+    .banner-red       { background: var(--red); color: #FFFFFF; text-shadow: 2px 2px 0 var(--ink); }
+    .banner-magenta   { background: var(--magenta); color: #FFFFFF; text-shadow: 2px 2px 0 var(--ink); }
+    .banner-yellow    { background: var(--yellow); color: var(--ink); }
+    .banner-tangerine { background: var(--tangerine); color: var(--ink); }
+
+    h3.subhead {
+      margin: 14px 0 6px;
+      font-family: 'Bangers', Impact, "Arial Black", sans-serif;
+      font-size: 21px;
+      letter-spacing: 0.04em;
+      color: var(--magenta);
+    }
+
+    h3.subhead:first-of-type {
+      margin-top: 2px;
+    }
+
+    h3.subhead-wings {
+      color: var(--wings-red);
+    }
+
+    h3.subhead-sharks {
+      color: var(--sharks-teal);
+    }
+
+    p {
+      margin: 0 0 10px;
+    }
+
+    p:last-child {
+      margin-bottom: 0;
+    }
+
+    ul, ol {
+      margin: 0 0 10px;
+      padding-left: 20px;
+    }
+
+    ul:last-child, ol:last-child {
+      margin-bottom: 0;
+    }
+
+    li {
+      margin-bottom: 8px;
+    }
+
+    li:last-child {
+      margin-bottom: 0;
+    }
+
+    ol.comic-list {
+      list-style: none;
+      padding-left: 0;
+      counter-reset: comic-item;
+    }
+
+    ol.comic-list > li {
+      counter-increment: comic-item;
+      position: relative;
+      padding-left: 26px;
+    }
+
+    ol.comic-list > li::before {
+      content: counter(comic-item) ".";
+      position: absolute;
+      left: 0;
+      top: 0;
+      font-weight: 800;
+      color: var(--purple);
+    }
+
+    a {
+      color: var(--ink);
+      font-weight: 700;
+      text-decoration: underline;
+      text-decoration-thickness: 2px;
+      text-underline-offset: 2px;
+      transition: text-decoration-color 0.15s ease;
+    }
+
+    a:hover, a:focus-visible {
+      text-decoration-color: var(--pink);
+    }
+
+    .weather-big {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      gap: 12px;
+      margin-bottom: 10px;
+    }
+
+    .temp-callout {
+      font-family: 'Bangers', Impact, "Arial Black", sans-serif;
+      font-size: 36px;
+      letter-spacing: 0.03em;
+      color: var(--purple);
+      line-height: 1;
+    }
+
+    .meta-note {
+      font-size: 14px;
+      font-weight: 600;
+    }
+
+    @media (max-width: 639px) {
+      .splash {
+        padding: 16px 14px 16px;
+      }
+
+      .splash-title {
+        font-size: 36px;
+        -webkit-text-stroke: 2px var(--ink);
+      }
+
+      .acts-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .onomatopoeia {
+        top: auto;
+        bottom: 4px;
+        right: 8px;
+        font-size: 24px;
+      }
+
+      .panel {
+        padding: 16px 14px 14px;
+      }
+
+      .panel-banner {
+        font-size: 23px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="page-wrap">
+
+    <!-- SPLASH BAND -->
+    <header class="splash">
+      <div class="splash-top">
+        <div class="date-caption">FRIDAY · JANUARY 1, 2027</div>
+        <h1 class="splash-title">MORNING BRIEFING</h1>
+        <p class="splash-sub">Dry New Year's Day in Atlanta — #1 Georgia vs. #8 BYU kicks off the Peach Bowl at 4 PM while Sharks skate a matinee.</p>
+      </div>
+
+      <div class="splash-art-wrap">
+        <svg class="splash-svg" viewBox="0 0 840 170" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Abstract cosmic energy crackle with lightning bolt">
+          <defs>
+            <radialGradient id="glowLimeA" cx="50%" cy="50%" r="50%">
+              <stop offset="0%" stop-color="#C6F24E" stop-opacity="0.55"/>
+              <stop offset="100%" stop-color="#C6F24E" stop-opacity="0"/>
+            </radialGradient>
+            <radialGradient id="glowPinkA" cx="50%" cy="50%" r="50%">
+              <stop offset="0%" stop-color="#FF4FB3" stop-opacity="0.45"/>
+              <stop offset="100%" stop-color="#FF4FB3" stop-opacity="0"/>
+            </radialGradient>
+          </defs>
+
+          <!-- Soft lime & pink cosmic glows -->
+          <circle cx="240" cy="86" r="76" fill="url(#glowLimeA)"/>
+          <circle cx="560" cy="82" r="82" fill="url(#glowPinkA)"/>
+          <circle cx="410" cy="88" r="68" fill="url(#glowLimeA)"/>
+
+          <!-- Faint radiating energy lines -->
+          <g stroke="#C6F24E" stroke-opacity="0.34" stroke-width="1.5">
+            <line x1="415" y1="85" x2="60" y2="28"/>
+            <line x1="415" y1="85" x2="40" y2="128"/>
+            <line x1="415" y1="85" x2="175" y2="14"/>
+            <line x1="415" y1="85" x2="205" y2="158"/>
+            <line x1="415" y1="85" x2="660" y2="20"/>
+            <line x1="415" y1="85" x2="790" y2="54"/>
+            <line x1="415" y1="85" x2="760" y2="146"/>
+            <line x1="415" y1="85" x2="590" y2="160"/>
+          </g>
+
+          <!-- Irregular ink blobs with hot-pink, aqua, and lime rims -->
+          <path d="M108,68 C122,48 156,52 162,74 C168,94 145,114 122,108 C98,102 94,86 108,68 Z" fill="#16102A" stroke="#FF4FB3" stroke-width="4"/>
+          <path d="M236,36 C256,22 292,34 288,58 C284,82 252,88 232,74 C214,62 220,46 236,36 Z" fill="#16102A" stroke="#2EC4B6" stroke-width="4"/>
+          <path d="M198,112 C218,98 250,108 248,132 C246,152 212,158 194,142 C180,128 184,120 198,112 Z" fill="#16102A" stroke="#C6F24E" stroke-width="4"/>
+          <path d="M518,34 C542,24 574,36 568,62 C562,84 530,90 512,72 C498,58 502,42 518,34 Z" fill="#16102A" stroke="#FF4FB3" stroke-width="4"/>
+          <path d="M626,96 C648,80 682,92 678,118 C674,142 638,148 618,132 C602,118 608,106 626,96 Z" fill="#16102A" stroke="#2EC4B6" stroke-width="4"/>
+          <path d="M312,118 C326,108 350,114 348,132 C346,148 320,152 308,140 C298,130 302,124 312,118 Z" fill="#16102A" stroke="#FF4FB3" stroke-width="3.5"/>
+          <path d="M698,42 C714,32 742,40 738,60 C734,78 708,82 694,68 C684,58 688,48 698,42 Z" fill="#16102A" stroke="#C6F24E" stroke-width="3.5"/>
+
+          <!-- Cosmic crackle dots -->
+          <circle cx="84" cy="116" r="10" fill="#16102A" stroke="#2EC4B6" stroke-width="3"/>
+          <circle cx="176" cy="52" r="8" fill="#16102A" stroke="#C6F24E" stroke-width="3"/>
+          <circle cx="316" cy="48" r="11" fill="#16102A" stroke="#FF4FB3" stroke-width="3"/>
+          <circle cx="486" cy="118" r="12" fill="#16102A" stroke="#C6F24E" stroke-width="3.5"/>
+          <circle cx="590" cy="44" r="9" fill="#16102A" stroke="#2EC4B6" stroke-width="3"/>
+          <circle cx="766" cy="96" r="10" fill="#16102A" stroke="#FF4FB3" stroke-width="3"/>
+
+          <!-- Jagged yellow lightning bolt with ink outline -->
+          <polygon points="432,12 374,82 414,82 384,158 468,70 424,70" fill="#FFD23F" stroke="#16102A" stroke-width="5" stroke-linejoin="round"/>
+
+          <!-- Lime and yellow energy specks -->
+          <g fill="#C6F24E">
+            <circle cx="62" cy="44" r="2.8"/>
+            <circle cx="144" cy="24" r="2.4"/>
+            <circle cx="284" cy="96" r="3"/>
+            <circle cx="352" cy="26" r="2.5"/>
+            <circle cx="478" cy="36" r="2.8"/>
+            <circle cx="556" cy="134" r="2.6"/>
+            <circle cx="672" cy="34" r="2.4"/>
+            <circle cx="798" cy="126" r="3"/>
+          </g>
+          <g fill="#FFD23F">
+            <circle cx="132" cy="142" r="2.6"/>
+            <circle cx="268" cy="144" r="2.2"/>
+            <circle cx="360" cy="112" r="2.4"/>
+            <circle cx="456" cy="148" r="2.8"/>
+            <circle cx="540" cy="96" r="2.2"/>
+            <circle cx="648" cy="64" r="2.5"/>
+            <circle cx="742" cy="138" r="2.4"/>
+          </g>
+        </svg>
+        <div class="onomatopoeia" aria-hidden="true">KRAKA-BOOM!</div>
+      </div>
+
+      <div class="acts-grid">
+        <div class="act-box">
+          <span class="act-time">Morning · 6:45 AM – 12 PM</span>
+          Crisp 30s°F start under clearing clouds; Peach Bowl FanFest opens at GWCC (11 AM).
+        </div>
+        <div class="act-box">
+          <span class="act-time">Afternoon · 12 PM – 5 PM</span>
+          Mid-50s°F &amp; dry; #1 UGA vs. #8 BYU Peach Bowl (4 PM) + Sharks vs. Flyers (4 PM).
+        </div>
+        <div class="act-box">
+          <span class="act-time">Evening · 5 PM – Late</span>
+          Post-bowl I-75 &amp; downtown crunch; AEW x Cascade Skating (7 PM); tonight dips near 38°F.
+        </div>
+      </div>
+    </header>
+
+    <!-- ROW 1: WEATHER + ATLANTA EVENTS -->
+    <div class="pair-grid">
+      <section class="panel" aria-labelledby="h-weather">
+        <div class="panel-banner banner-purple" id="h-weather">Weather · Atlanta</div>
+        <div class="weather-big">
+          <span class="temp-callout">55°F HIGH / 38°F LOW</span>
+          <span class="meta-note">Rain chance: 0%–10% (dry)</span>
+        </div>
+        <p>Cloudy, brisk morning in the mid-30s°F clears into a partly cloudy to mostly sunny New Year's Day afternoon near <strong>54°F–57°F</strong>, then clouds build back overnight around <strong>37°F–40°F</strong> ahead of weekend weather.</p>
+        <p class="meta-note">Sources: <a href="https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQFLaN6hRuVMsvuv6-NHr6KQCC73ev7lxjyj4DlbBZ0lghhGYWp3uJS3f52qcW5r2uO7rid4FgemteXFxr3V-rEi41X4XmNxiCB5FSzxyd2cTbZ_" target="_blank" rel="noopener">NWS Peachtree City</a> · <a href="https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQGaeCspUn5IRROtue3CVOAzUtKCyagYwcGE0_cXTQ666890rxABl8QeypODOw-nyziNYrhPSe2i8BkMYNk09Jray44jXyb3Iy0F5bT66YQ0231RSYzr9eeFE3rFbK5EQH-_Q9q5LHWxqrVHyduD5Qxx4N4Xbx5CzBc7UUG_y78n3HJMbB-VkUn8lHmlNA5EsaNfxGPVVpwOmJ3Y8k0=" target="_blank" rel="noopener">Cobb County Courier</a></p>
+      </section>
+
+      <section class="panel" aria-labelledby="h-atlanta">
+        <div class="panel-banner banner-teal" id="h-atlanta">Atlanta Events</div>
+        <h3 class="subhead">Today · Fri, Jan 1</h3>
+        <ol class="comic-list">
+          <li><strong>Chick-fil-A Peach Bowl (CFP Quarterfinal):</strong> #1 Georgia vs. #8 BYU at Mercedes-Benz Stadium, <strong>4:00 PM ET</strong> (ESPN/ABC); FanFest at GWCC runs 11 AM–3 PM — <a href="https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQEESzXhLEocHrDi4aUDYQR6yWZjISiRBBq3dg7EbmQEyI3khark6gMORtGusNdw8HQD-x3S8oX94-c2JmigiPqAyM97DjbHG4xZjjs-DwSEgZRN1V_U3UM=" target="_blank" rel="noopener">Peach Bowl</a>.</li>
+          <li><strong>Stadium Traffic &amp; MARTA:</strong> Expect downtown street closures around Mercedes-Benz Stadium and heavy post-game I-75 outbound backups; GDOT's holiday lane-closure pause holds until early Sat, Jan 2 — <a href="https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQELUOeIF07CxzeQrVFJaT9IzSa34yfDzvOkGWBOarYS-_eZwOScU2w3U5etPtotedre_L-u6m_FNY-KDDz3SXP3D_Zyqrx7N1u70tBuF4y1rtWfg1tPF0h4fsBM2EqqTxGB3dWxFr-MRDyAt0Xbjf6upbA_pYssXWsxFzNKUCATmdMfc3oTTbB1fZDGVQOXkswas9K_3SaM7puteOYw3PYOTiOBrJhfODj88QT0ODySN4HxcfWAqmJHMk5Wdezs2w==" target="_blank" rel="noopener">WSB-TV</a>.</li>
+          <li><strong>AEW x Cascade Skating:</strong> Wrestling star appearances and skate session at Cascade Skating Rink, <strong>7:00 PM ET</strong> — <a href="https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQGUjjWgBTl1iHinL1srC8e6jb1YZLxyNHlC49EtRgNtvpUGOyVxITaiT-QHbB7FIrwMA9cDIkuQTfTIQXqjhCnY7YF2ws64Fo8gWbX502LFqACyZe8kUH9Y4FmqJj0RxyUsOA==" target="_blank" rel="noopener">AEW</a>.</li>
+          <li><strong>Nightlife &amp; Exhibits:</strong> <em>Falsetto</em> R&amp;B rooftop party at REVERB Downtown (7 PM); <em>Bubble Planet</em> (Exhibition Hub) and <em>Banksy Without Limits</em> (Pullman Yards) open today — <a href="https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQG9LH2CqTMJsJZPQ5nTyrtMFCWNdLdnfRF4x8WrL3OwGMRH6s1qX_MD9r2X5SWUl0w3ubRHOk3cetwOgZi3Qdy0VCaZ7oNGqS6fIfLOSNvp2dO7Ce6uR-L37xXKeOw8wwDfPQ==" target="_blank" rel="noopener">Access Atlanta</a>.</li>
+        </ol>
+
+        <h3 class="subhead">Coming Up · Next 3 Weeks</h3>
+        <ol class="comic-list">
+          <li><strong>Hawks &amp; Falcons Home Slate:</strong> Hawks host Mavericks (<strong>Sat, Jan 2, 7:30 PM</strong>), Warriors (Jan 15), and 76ers MLK Day matinee (Jan 18, 2:30 PM) at State Farm Arena; Falcons host Saints Sun, <strong>Jan 3 (1 PM)</strong> — <a href="https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQEVRqaiUyfsmIzMpIDzFiu6UGwWJPoM6-echefgoehwLh9wFUMM4V-iQn9VfJ06nkUK1rBXs8kH8KbVi20Qs9xaGvWnPWSfew3sJ_zEEHADnfksbQBqmaAnnEDIifUYBg==" target="_blank" rel="noopener">State Farm Arena</a>.</li>
+          <li><strong>DSC Sporting Expo &amp; Atlanta Boat Show:</strong> Dual mega-expos at GWCC, <strong>Jan 7–10</strong> — <a href="https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQGEtgt1beYETSRgjya3tlqK-4PgKmwrqX8VG7ONQMV-ocrPeRdJ5s98eeaK2iBgF7BoJfn6d9CsT6RxU5i6gvLPc8UTBcYdag18F6asV0DXD4_piVALuqcA2JslxyaVFlIXF53w7Ck=" target="_blank" rel="noopener">Downtown ATL</a>.</li>
+          <li><strong><em>BOOP! The Musical</em> &amp; Jo Koy:</strong> Broadway tour runs <strong>Jan 12–17</strong> at the Fox Theatre, followed by Jo Koy on <strong>Jan 22</strong> — <a href="https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQGCNM86yGZ2aijUPKY0Lnl_RBYkNdO6cSt-EhcDtyzNr718xs9bW-xRaIUy4PySWSNpa0K7c654l--7pzqhZ4IXN7eEfXU8GJUxXQlYn--QqLExStkcQN4=" target="_blank" rel="noopener">Fox Theatre</a>.</li>
+          <li><strong>ATL Airport South Lower Roadway Closure:</strong> Permanently closes <strong>Jan 14</strong> for a 2-year South Deck rebuild (use North curb) — <a href="https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQF0lp6Y482z5Kvw49UqI_j3zgzGu5cXhSz_BBNyqJqXPlVSPtkepZkLUXrXKnYvP2Rns3OUMRVC46HIAibR2j2Noa_nsNdK7IYTqwheFCWwltNZMV1tFfAMkQryFngxCOuZsHLiERKRMX9PLuVpFHi3uUsuaixHES29ds17GajG" target="_blank" rel="noopener">Patch</a>.</li>
+          <li><strong>Nike Lil' Big South Volleyball:</strong> Major MLK-weekend youth tournament at GWCC, <strong>Jan 16–18</strong> — <a href="https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQGIvZFJ5YPYptJcdiTW03TYc9_py3FVsqBLnRLiuIhVlFhuFJoNVIOYbdpkhH18WKxE1r9qyU5SsEGmKR4Vk0VBemnZdfg1tb32sFVaN5mcZwTdkU4Hglt67RZqsqJyxlQPCzoKAqZkDMm9mSR0XszHvAs=" target="_blank" rel="noopener">Convention Calendar</a>.</li>
+        </ol>
+      </section>
+    </div>
+
+    <!-- ROW 2: DETROIT LIONS + NHL -->
+    <div class="pair-grid">
+      <section class="panel" aria-labelledby="h-lions">
+        <div class="panel-banner banner-lions" id="h-lions">Detroit Lions</div>
+        <ol class="comic-list">
+          <li><strong>Next Game (Week 17):</strong> Lions (12–3, playoff-bound) at Chicago Bears (12–3) on <strong>Sun, Jan 3 at 4:25 PM ET</strong> on <strong>FOX</strong> (Kevin Burkhardt, Tom Brady) for NFC North &amp; #2 seed control — <a href="https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQEPE8geUY4tP_rrv7RK32-a63_sQtZVFJdEqsBAvoNZnZJqiJY03uGxlGjrbSEXQd1hxrEWeY7mYgEWjrZMpVMXUZXnI4xi_jColYGTitApn53U8LoF94uJq8IuuKGdQhHsXHUaOAJAyI4RIWFPF3fiyRe_hcHyyJKoI-X6xZIrN2VhXUxtw2o0DuCBVGpmHFwczbr6Y5vcIPdM3MJ7qWrkUOKiEov1mNH969mYuLioMDqaszK47BTRqw==" target="_blank" rel="noopener">ChicagoBears.com</a>.</li>
+          <li><strong>Atlanta TV Status:</strong> Falcons host New Orleans at <strong>1:00 PM ET</strong> on local FOX (<strong>WAGA-TV, ch. 5</strong>); per <a href="https://506sports.com/nfl.php?yr=2026&amp;wk=17" target="_blank" rel="noopener">506 Sports Week 17</a>, Lions–Bears airs mainly in the Midwest/Great Lakes late slot while parts of the South carry the early Falcons window instead (check local listings / Sunday Ticket).</li>
+          <li><strong>Injury Watch:</strong> RB <strong>Jahmyr Gibbs</strong> (hip bone bruise) cleared the injury report and is set to play; O-line stays thin (Penei Sewell &amp; Chris Hubbard on IR, Devin Cochran nearing return) while S <strong>Brian Branch</strong> (concussion) is tight for Sunday — <a href="https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQG_LfPefZeSojOezE-72uA1HLlQZW2RwqSoEytTxBiCnzUvyfhOSDyZ8nNy4PICl8v2U37ibbj5F4G8zqEwmiAy0MAnVfuwKKrZN_fXNjoURq8kYPDVjyROSwfqk7NhP_89E_NWign3FCkRvegjItZEe5cGehGcBtjjEML4tw==" target="_blank" rel="noopener">Bleacher Nation</a>.</li>
+        </ol>
+      </section>
+
+      <section class="panel" aria-labelledby="h-nhl">
+        <div class="panel-banner banner-lime" id="h-nhl">NHL · Wings &amp; Sharks</div>
+
+        <h3 class="subhead subhead-wings">Detroit Red Wings</h3>
+        <ol class="comic-list">
+          <li><strong>Dec 31 Result:</strong> Lost <strong>5–3</strong> to Carolina at home after erasing a 3–0 deficit (Moritz Seider, Anton Johansson, Keegan Kolesar scored) before William Carrier's third-period winner — <a href="https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQHVRpZvwFoZCemKctldYijikzyV0DIdSxhsNT8e4H4NbpWoWJfmjPdjnkIvp4yall7npPV3yoDukMPGouJPYHs431Y9t9UBGwCjLzBMEzARpdA7ikZpDavuoUCzHLORwzEi2dzDai1ns0bIWqO4HyVOjT0F10OBCclm4ZrjHYqZy3wIvybDDm1koY0KDMSWBElywizeNRFWHQ==" target="_blank" rel="noopener">SportsLine</a>.</li>
+          <li><strong>Next Game:</strong> Host Edmonton Oilers on <strong>Sat, Jan 2 at 3:30 PM ET</strong> (regional TV / stream out-of-market from Atlanta on <strong>ESPN+</strong>) — <a href="https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQFROquakgwdIsqOU5dxo_wSsPDtS9IDG2YjAUFthvPIzpVugPGmIxbA_aKOX0wb5HR4XZYhmyUvprbcGWoHdobAdRKT2LhR6-CCsU7Cc7acqO8sa4wFXDTccAA39s17AwPHMNgFPsxceVG4dXSAR2tn-yjAnsoNV3eQ496yQB94bPHdmRBmgatvf1E=" target="_blank" rel="noopener">Inside The Rink</a>.</li>
+          <li><strong>News:</strong> At 15–21–5 under interim GM Shawn Horcoff, Justin Faulk, Andrew Copp, and Mason Appleton draw trade interest from contenders; former captain Dylan Larkin (dealt to Montreal) hit LTIR, impacting Detroit's top-10-protected 2027 Habs 1st-rounder — <a href="https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQG0L-EF9jGQHpjB_TYh-UWMco9NVu2vKYkUFSxpy0WMXXVFMr5qhXP1m5yxVV9gJ6QjrrDyMv6lQVXiV6n9v4eouvkwiB0zK56uIYEdP4btb8VxfC8F84brJKOwU2Bs2mkWg8oMgTvpLCQH7jzCjegFID1YYPIi8bKgwJ-SoT7ougDVZq84JgBsiMX3DlTfCsa2TFEZvv7aCg==" target="_blank" rel="noopener">SI</a>.</li>
+        </ol>
+
+        <h3 class="subhead subhead-sharks">San Jose Sharks</h3>
+        <ol class="comic-list">
+          <li><strong>Last Game (Dec 29):</strong> Lost <strong>5–1</strong> at Calgary (off Dec 30–31) — <a href="https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQHWEo2uGo79LrLXzQf7hPiPaig1pMbSqznMa_4I9VGY5ntc0Bu18UOoR2rBFNK2GoFzkjNO-OjTfXLx6h_puH9SZJiZgW2vkEfwlgDIfpeyrbq5G3dA-r0efCu6jh0mLjctyXUPoDmsbpNxYrpOjSRXd6XUsfpNNxidSNFnF1KW1-z2GEiBFs8-t6EbIl8S7rNlQtyS7P1GmATa" target="_blank" rel="noopener">FOX Sports</a>.</li>
+          <li><strong>Next Game (TODAY):</strong> Host Philadelphia Flyers today, <strong>Fri, Jan 1 at 4:00 PM ET</strong> (1 PM PT) at SAP Center — regional on NBCSCA/NBCSP; stream out-of-market from Atlanta on <strong>ESPN+</strong> — <a href="https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQFFrZXsc3O6Seof-OTdA63-OpkDskKBXgs_lZNlbCMjM6ZtH4oukFsQWoxnqHGMZyz4SRmVVysWkwKtu6l_vCE5enNZR8J39jZI-H98LIctqwpKRb0LRa4Qm5N6g1WaqU51kYanMpkC0IXJnJUWPKmskf_gYDP4aj5V65KdTmvrCLRxiQGGmUnIGJehn2i-IyL4Y25cYLXBBkjU" target="_blank" rel="noopener">FOX Sports</a>.</li>
+          <li><strong>News:</strong> Entering at 21–19–3, Macklin Celebrini is set to play after maintenance, Michael Misa practiced in full toward a return, and G Yaroslav Askarov (left hand) is day-to-day — <a href="https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQHeNK0JBv0Tvu8c6hjc8r1h18R-sQuPslORTerjVpkiGIki5qVUnJZupQ2ygDGmiYqfz053ZifpToo-14_rivJu7Hh2i37tQQW7GXYYPDgyaAXPdxsaMu8Suo1dN87JIYBYqIY_MHfcNjZiA7CztxB2spH-vO4ZV1n4IU3uUhswQYrlA4b_WwBOmixmcA5p" target="_blank" rel="noopener">NHL.com</a>.</li>
+        </ol>
+      </section>
+    </div>
+
+    <!-- LOCAL AI NEWS -->
+    <section class="panel" aria-labelledby="h-ai">
+      <div class="panel-banner banner-red" id="h-ai">Local AI News</div>
+      <ol class="comic-list">
+        <li><strong>LLaDA3.0-Air-Preview (Dec 30, MIT):</strong> Ant Group / Inclusion AI dropped a 124B–125B MoE vision-language model on a Ling-3.2-Air backbone using block-diffusion self-speculative decoding for &gt;3.2× speedups — <a href="https://huggingface.co/inclusionAI/LLaDA3.0-Air-Preview" target="_blank" rel="noopener">HF Repo</a>. <em>Fit:</em> Too big in BF16 for local VRAM; wait for IQ3/Q4 GGUFs (~50–65 GB) with tight CPU/RAM offload across your 27 GB RPC pool + 32 GB RAM.</li>
+        <li><strong>MOBIUS-1 Flash (Dec 30, Apache 2.0):</strong> vLLM Semantic Router team released an 8B non-autoregressive "Loop Transformer" multimodal decision/routing model with FP8/INT4/NVFP4 weights — <a href="https://huggingface.co/vllm-sr/mobius-1-flash" target="_blank" rel="noopener">HF Repo</a>. <em>Fit:</em> Runs easily on the single <strong>RTX 4070 Ti (12 GB)</strong> at ~5–9 GB.</li>
+        <li><strong>River-1-Base (Dec 31):</strong> River AI posted a 2.66T-param sparse MoE (52.8B active, 1M context) under the River Open Model License — <a href="https://huggingface.co/riverai-org/River-1-Base" target="_blank" rel="noopener">HF Repo</a>. <em>Fit:</em> Datacenter-only; far exceeds 27 GB VRAM + 32 GB RAM even at low-bit quants.</li>
+        <li><strong>llama.cpp Nightly &amp; v1.0 Line (through Dec 31):</strong> Active commits on the v1.0 line (which added FP8 KV cache &amp; MoE expert caching) patched OpenCL/Adreno and <code>q4_0</code> GEMM paths — <a href="https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQETodAXJ-6onN1810Mt7Lgs2cYxdHS_fx2M3oVa_4pfI-iyv3m4EQJSSFrsFXxviGDmHr-BYuYofwby2TLy6N2btRC02xfSac1q5wpBDG5n0x2LqwRqAzBs_DtJ5H1ShHnTue6e" target="_blank" rel="noopener">GitHub</a>. <em>Fit:</em> MoE expert cache directly speeds up host-offloaded MoEs on 27 GB RPC + 32 GB RAM.</li>
+      </ol>
+    </section>
+
+    <!-- MONEY MARKET -->
+    <section class="panel" aria-labelledby="h-money">
+      <div class="panel-banner banner-magenta" id="h-money">Money Market</div>
+      <ol class="comic-list">
+        <li><strong>Crane 100 Average (~4.01%):</strong> The Crane 100 7-day net yield closed Dec 31 at <strong>4.01%</strong> (weekly range ~3.99%–4.01%) as total U.S. MMF assets hovered near a record <strong>$8.09 trillion</strong> — cash returns are holding steady near 4% — <a href="https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQEEFYhJ1GeWzvjm2Mx_YGnHYJUsB3fcFiHWVevztz8xw4jab4PeVO2GWxCmdKUI0NvGnxIKMfcdl2pCahE0rSuP__D4CDf19ODw8Jtj" target="_blank" rel="noopener">Crane Data</a>.</li>
+        <li><strong>Big-Fund Spread (VMFXX vs. SPAXX):</strong> Vanguard's VMFXX yields ~<strong>4.16%</strong> (7-day SEC) vs. Fidelity's SPAXX at ~<strong>3.83%</strong>, a ~33 bps gap on idle brokerage cash — <a href="https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQG3ADQSlQ8Z4AkH2-pz7SSxsbOH99mhBCte26FiwQddiV2HiEpI9oclolX38KO80IAkshcM2w8qn9eXpwVZmJXNygS0cv8Ys1uGbX4Ftkw1fjTWA5qM52-MN-00sKWXE2JC7XSWrZiqg9Kiqgr6XbVI" target="_blank" rel="noopener">Dividend Vision</a> · <a href="https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQGg3rWYCYZEv6V5h4DmqzHnFbcwQZ2sphYfLRAlZkD9LcvfsB_k2lTp9lW6RRN7FZyBekykqBZa7pTaQFtockvBesK8_9aoPOkkInZnq9G6jLYcS6id-JmzrQJTsq4zUlsgeAX56E7c_tVgGp6darU4wZMo1WYdeLfVMT7p30C9gg_eiXciSU_L-pwqtLurbhcLuBoQuLhAJ_UwdaoSQ22bWyww8w==" target="_blank" rel="noopener">Fidelity</a>.</li>
+        <li><strong>FedWatch Jan 26–27 Odds (82%–88% Hike):</strong> After December's 25 bps hike to <strong>4.00%–4.25%</strong>, futures price an <strong>82%–88%</strong> chance of another 25 bps hike (to 4.25%–4.50%) later this month, which would nudge MMF yields higher — <a href="https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQFmyIuZ5-Q2_oq1-JYq8KUu0OmFeobXxz3NTr2qgJsAEDanOWyYavpGVeMOKcWg3KJ75qrCn4EsgjwjfbO822jrEmTVtlRfd9slmbtnbgHR2mhp7O0CDwRWmXXB6G219w==" target="_blank" rel="noopener">BeanSprout</a>.</li>
+        <li><strong>Treasury Bills (4.33%–4.74%):</strong> Year-end T-bill yields sit at ~<strong>4.33%</strong> (1-mo), ~<strong>4.39%</strong> (3-mo), ~<strong>4.58%</strong> (6-mo), and ~<strong>4.69%–4.74%</strong> (12-mo), beating average MMFs plus carrying state-tax exemption — <a href="https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQFUaId1FmhhOLl0RjUIQV2g3952IfizPuSMRZdI26p3pgFywm-vBb1QXldaQtb_ikvIbM_wh2fBaEMSdHVmR1xrRoTXdyXmqiOGJCtytwoBA_xyMuNUMdAD3yhUosrbF2fB3miBxo3HFkUbrJbFIw==" target="_blank" rel="noopener">Forbes</a>.</li>
+      </ol>
+    </section>
+
+    <!-- NEW MUSIC -->
+    <section class="panel" aria-labelledby="h-music">
+      <div class="panel-banner banner-yellow" id="h-music">New Music</div>
+      <ol class="comic-list">
+        <li><strong>Nivhek (Liz Harris / Grouper) — <em>Engine</em> (Surprise Album, Dec 31):</strong> 33-minute, 4-track experimental ambient set built from drag-race and train-yard field recordings, plus a 16-minute Coby Sey &amp; Mica Levi dub remix — <a href="https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQFw0pb5kWn7ISehYQ8_jQ3oyTIV52K-29MNtVrdTQmPktleDFz9nRcF9HedfUzyzwi1cTQ080b7wfZF3vnQ0pEtaTPw-DXfOyjMG_VcwAcY_a_eoR39sgnD_xlWnjWRDpYUrIjOKRZ_E2r0MQYGGJpgaEMqiHdkYMIrf4-w6vAzsqUi-H1jxnmnGyZL47Ibl2wPxY054i9rmt_elTPh89cWXYE=" target="_blank" rel="noopener">Stereogum (Dec 31)</a>.</li>
+        <li><strong>Ulver — <em>Neverland II</em> (Album, Dec 31 Digital):</strong> Norwegian experimentalists' 15th studio album and second part of their <em>Neverland</em> trilogy via House of Mythology (vinyl/CD Mar 5) — <a href="https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQE5AFhgOoEmc5wEYoP2b4qSYbESY212M4ijcLoshNnT0oVTALhR1il3o9xq1BCmzLG257gXkYFPMkuJkbtV0PNIaTgT6E-wCk5S8ZJKZzyvG1qQ42HZwx6eCOJTJ3-YYkqdTqLpVfEWdTWN-P7Rlczrou1NgFzi1g==" target="_blank" rel="noopener">Treble</a>.</li>
+        <li><strong>FELICITY &amp; Callejon (New Year's Day Slate, Jan 1):</strong> Quiet holiday Friday overall (NPR New Music Friday is on holiday hiatus), led by FELICITY's <em>Mixtape For The End Of The World (Deluxe)</em> and Callejon's <em>Das Herz Ist Schwer</em> — <a href="https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQEZdpkY02FRqmi6sMplAzYxwaN5_CdvFmeEg9zAfAvqRkVas2gksGWuwD5e9ijjNQ2Q49HJPiz8wGSZWFxEEiDV2uGiQTWyS5azFqGeaFcAaF1N8BAV3zHfEwsiWCyYLxNLIniVeyMcgDv33svMVaLuNvE58nexxnRJWNl29A==" target="_blank" rel="noopener">Chorus.fm</a>.</li>
+        <li><strong>Due Next Friday (Jan 8):</strong> Major 2027 releases kick off next week with <strong>Hot Chip</strong> (<em>A Long Way From Kansas</em>, Domino) and <strong>Mogwai</strong> (<em>Happy Tears</em>, Rock Action) — <a href="https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQFqk-UWBtUavy1vyIdydLToLxvi_SYMH1Zc48IZn07Lc9dG9c-vw8R5LSz5kM2JWV3KQ90-do3j4flUhAsYXCBWmR0qH998QZwNmxFUv_fRYLcw2EPrkV7luKHxecjUU82zhsEukinuvBXBvG-z-1hMUtr9eQLamGlvwAkUzABzg8_MibB7D0wy" target="_blank" rel="noopener">The Note</a> · <a href="https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQF87BSGJK50V7H-O7Pz2VBNyIthzeTPlLeEISbLUf260gLU9BQJP4C0rH8h_Ep7ua-lRD4mVfiJ2EAD7eex9zhpAILZXI3on1hgI6X6oxVmPU_uyVU-loPXIkwilBUaVWNv3QX6BQZnqkNIKdtcNlMALw==" target="_blank" rel="noopener">Your Info Daily</a>.</li>
+      </ol>
+    </section>
+
+    <!-- HEADLINES -->
+    <section class="panel" aria-labelledby="h-headlines">
+      <div class="panel-banner banner-tangerine" id="h-headlines">Headlines</div>
+      <ol class="comic-list">
+        <li><strong>U.S. Airstrikes on Cuba:</strong> Precision U.S. strikes hit a naval shipyard and military sites in Havana over an alleged drone/missile threat, triggering an emergency UN Security Council session and straining Western Hemisphere diplomacy while Havana signals guarded openness to talks — <a href="https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQFlflIdLxNPfNXvS56azzl5BSSccXX7817wKxgl4HN8Oz2sEcdsm9AT2cc7ACmJbkM6a22UfzQgE_ZFZiwLpIrQu8S2j4MZkq24BlJQ-z1CQbDyB4r03oot6_eWH1zThBm7jLQYru3yT15e7kgxu07VuM6RPBc5BD4Hxn28LvskmjV6IaBhSdM1A5_1rn27HCwGDdeq9bHwBb5b70zvht0ADD_o-HdnJWa_BdWDAjINcHqKbh0KOEf3uFSstabUx6SoROcCM_vNfh9JokLAkOIJMAWG2Rdhc9fSSUUI7P7J1RK4_vbt5kOm0eIz_Xj7f1j_ddAtQlA937vhbsC7NoCgohveA0DBYGV6Nbk1xtQ615LFCKemcGTN4NDQFnA7qFFMJopGbSpedif5e8dxjMImgnabZpHa6bUfcp5hE1uTMQ==" target="_blank" rel="noopener">Reuters</a>.</li>
+        <li><strong>White House Weighs Iran Strikes:</strong> High-level talks over renewed U.S. strikes on Iran prompted Tehran to declare it is "ready for war," pushing Qatar and Oman into emergency mediation to prevent a wider Gulf conflict and oil-shipping shock — <a href="https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQH38vmmkw5QEkt9B3Ap_rT0PlGNxUYN1noK-pFIjmeaMQfHz4ACRc5rk2OCmyiTPQcLe5szhNcWqsXZQJCKlpY1lM7XJXNvbPz1aaIAiVuWhCFCUU5QCkd3cBbPi3duIogZjnyIQ5YCcYOY7vqiQ9sS0lE4" target="_blank" rel="noopener">SBS</a>.</li>
+        <li><strong>15-Year Ban on Chinese Connected Vehicles Starts Today:</strong> The bipartisan <em>Connected Vehicle Security Act</em> signed by President Trump takes effect Jan 1 through at least 2042, shielding U.S. and allied automakers from China-linked EVs/telematics while drawing retaliation warnings from Beijing — <a href="https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQHOTzZzsoUKKL_JrTjRMH01HQGWhZ_Fc0mjeJL8p43pubRcl2T1T_sySbREr1HOBP30Dv8HJmjOevz16vWVu30gNehiC5y79mzVnwkinsjft_yjvY0FZViU0Etfb97YlXBjI998F9-OJaWhI43vSNhlO89xSxCbEnhIzkkB8K45swJj4byXoZsVgf5i4gC4AA_P_plzTt4ia_eH0eAmO_Lfi0fI8De9DAn90_O6eEB_ObkyVHS4i4Q2109dWaDDWnO_" target="_blank" rel="noopener">PBS</a>.</li>
+        <li><strong>Atmospheric River Forces Historic Rose Parade Delay:</strong> A dangerous California winter storm (5–9 inches of rain forecast) pushed Pasadena's Rose Parade to Saturday, Jan 2 — its first weather postponement in 138 years — sparing the evening Rose Bowl game — <a href="https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQEwwjGRlAjg-E7Xm3-zWbpRl7hm2sdQvcPbtP2ziLyAzibXUVJzHP-8wOBKG2Vf4uSHairnIf_QA4NaiHszzmCKvJs71tLZDXXSXJBpUkwzypouheQfWomQH6LAjICO_UI8mGBRG3JUOwa54YOwGO70GvKI2uoesdBFRLnb0y7sV7Cro0H0JyvEwKMdQ_XlisW8C4L2SR-Fu_PV1GcFl0SpkpQGANQvMQ==" target="_blank" rel="noopener">Washington Post</a>.</li>
+        <li><strong>Wall Street Wraps 2026 With Four-Day Slide:</strong> U.S. stocks closed out 2026 lower as the Dow fell 441 points in its final session and 10-year Treasury yields surged toward 5.21%, keeping pressure on rate-sensitive equities heading into 2027 — <a href="https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQFmdlS5P9MMOtLzzEq1HEyHdA5VhTgSC6wQ2jDzFg2SE_NQOT7wC_gWUjX0g_73XWg0X7zCJkENtbnl1vCo3Klkt_caq2fYu0nSmR_1fTJMT11PI3BFNZWoEmLbatF2Ie6SWLyWnOnGJ1fDoARpbQusMoMZNpBF0KlJqFcSny-EIgqLlxRAiHwyvxAa4sNHgK-EYrN-0371Z0NzltjRcaO-c-1VTu-sIhO1XSg1JQ7HNliEtVMfhrIx_dZ15MAN_9MRD1Fuu-e-CpAlt31V1gXynPqlYGYBpfQgsw8ny0wyYw==" target="_blank" rel="noopener">Seeking Alpha</a>.</li>
+      </ol>
+    </section>
+
+  </main>
+</body>
+</html>
